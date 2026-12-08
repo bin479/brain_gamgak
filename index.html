@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>감각계학 인출판</title>
+<meta name="claude:search" content="감각계학 한장정리를 학습부 번호별로 고르는 인출 연습판. 가지 조건은 보이고 종점은 가려져 있어, 칸 단위로 떠올린 뒤 열어 틀린 줄만 표시한다. 남색 종점 칸과 베이지 조건 칸의 세로 트리, 위쪽 학습부 번호 칩. 플래시카드·가려서 외우기 판.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: 원본 한장의 시각 언어(남색 종점 · 베이지 조건 · 보라 야마 함정 · 파랑 26피마)를 그대로 쓰는 세로 트리 인출판. 종점은 가려진 칸, 누르면 열리고 ○/✕ 기록 */
+:root{
+  --bg:#f3f4f6; --panel:#ffffff; --fg:#1b2333; --muted:#667085; --line:#dfe3ea;
+  --end:#22304a; --end-fg:#ffffff; --cond:#f6ecd7; --cond-fg:#5b4313;
+  --pima:#2f6fd6; --pima-bg:#e3eeff; --yama:#7b3fe4; --yama-bg:#f4eefe;
+  --ok:#2f7d46; --ok-bg:#e3f3e8; --bad:#c2352b; --bad-bg:#fbe7e5; --hide:#eef1f6;
+  --font:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12151c; --panel:#1b2029; --fg:#e7eaf0; --muted:#9aa3b2; --line:#2c3340;
+  --end:#c9d6f2; --end-fg:#141a26; --cond:#3a311f; --cond-fg:#f1dfb6;
+  --pima:#7fa9f0; --pima-bg:#1d2b45; --yama:#b392f5; --yama-bg:#2a2140;
+  --ok:#6bc486; --ok-bg:#1c3326; --bad:#ff7b6e; --bad-bg:#3a1f1d; --hide:#242a35; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12151c; --panel:#1b2029; --fg:#e7eaf0; --muted:#9aa3b2; --line:#2c3340;
+  --end:#c9d6f2; --end-fg:#141a26; --cond:#3a311f; --cond-fg:#f1dfb6;
+  --pima:#7fa9f0; --pima-bg:#1d2b45; --yama:#b392f5; --yama-bg:#2a2140;
+  --ok:#6bc486; --ok-bg:#1c3326; --bad:#ff7b6e; --bad-bg:#3a1f1d; --hide:#242a35; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14.5px;line-height:1.5}
+.wrap{max-width:960px;margin:0 auto;padding:16px;padding-block:16px 120px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:20px;margin:0;text-wrap:balance}
+.sub{color:var(--muted);font-size:12.5px}
+button{font:inherit;color:inherit}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:8px 0;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:6px 12px;min-height:34px;cursor:pointer;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--end);color:var(--end-fg);border-color:var(--end);font-weight:700}
+.prog{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums}
+.prog b{color:var(--fg)}
+.meter{height:6px;border-radius:99px;background:var(--line);overflow:hidden;display:flex}
+.meter i{display:block;height:100%}
+.meter .o{background:var(--ok)}.meter .x{background:var(--bad)}
+.warn{font-size:12.5px;background:var(--bad-bg);color:var(--bad);border-radius:10px;padding:8px 12px}
+.board{display:flex;flex-direction:column;gap:14px;width:100%;min-width:0}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.sec h2{margin:0;font-size:16px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.num{font-family:var(--mono);background:var(--end);color:var(--end-fg);border-radius:99px;min-width:26px;height:26px;display:inline-grid;place-items:center;font-size:13px;padding:0 6px}
+.tree,.tree ul{list-style:none;margin:0;padding:0}
+.tree ul{margin-left:12px;padding-left:12px;border-left:2px solid var(--line)}
+.tree li{margin:6px 0;min-width:0}
+.nd{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.edge{font-size:12px;border:1.5px solid var(--muted);color:var(--muted);border-radius:99px;padding:0 8px;font-weight:700}
+.cond{background:var(--cond);color:var(--cond-fg);border-radius:8px;padding:3px 9px;font-weight:700;font-size:13.5px}
+.root{background:var(--end);color:var(--end-fg);border-radius:8px;padding:3px 9px;font-weight:700;font-size:13.5px}
+.slot{display:inline-flex;flex-direction:column;gap:4px;max-width:100%}
+.ans{border:1.5px dashed var(--muted);background:var(--hide);color:var(--muted);border-radius:9px;padding:6px 12px;cursor:pointer;text-align:left;min-height:36px;min-width:120px;font-size:13.5px}
+.ans.open{border:2px solid var(--end);background:var(--end);color:var(--end-fg);font-weight:700}
+.ans.pima.open{box-shadow:0 0 0 3px var(--pima)}
+.ans.mark-o{outline:3px solid var(--ok);outline-offset:1px}
+.ans.mark-x{outline:3px solid var(--bad);outline-offset:1px}
+.cond.ans{background:var(--hide);color:var(--muted)}
+.cond.ans.open{background:var(--cond);color:var(--cond-fg);border-color:var(--cond-fg)}
+.note{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.note .r{color:var(--bad)}
+.mk{display:inline-flex;gap:4px}
+.mk button{border:1px solid var(--line);background:var(--panel);border-radius:8px;min-width:40px;min-height:32px;cursor:pointer;font-weight:700}
+.mk button[aria-pressed="true"].o{background:var(--ok);border-color:var(--ok);color:#fff}
+.mk button[aria-pressed="true"].x{background:var(--bad);border-color:var(--bad);color:#fff}
+.sub2{font-size:13px;font-weight:700;margin:4px 0 0;color:var(--muted)}
+.cards{display:flex;flex-direction:column;gap:6px}
+.card{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+.card.trap{background:var(--yama-bg);border-color:color-mix(in srgb,var(--yama) 35%,var(--line))}
+.card.box{background:color-mix(in srgb,var(--pima-bg) 55%,var(--panel));border-color:color-mix(in srgb,var(--pima) 30%,var(--line))}
+.card .q{font-size:13.5px;font-weight:700;overflow-wrap:anywhere}
+.card.trap .q{color:var(--yama)}
+.card.pair{background:var(--ok-bg);border-color:color-mix(in srgb,var(--ok) 30%,var(--line))}
+.card .q .k{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--muted);margin-right:6px}
+.card .ans{min-width:0;width:100%}
+.tag{font-size:10.5px;font-weight:700;border-radius:99px;padding:0 6px;vertical-align:1px}
+.tag.p{background:var(--pima-bg);color:var(--pima)}.tag.n{background:var(--ok-bg);color:var(--ok)}.tag.v{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}
+.sact{display:flex;flex-wrap:wrap;gap:6px}.btn.big{min-height:44px;font-weight:700}.btn.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.hint{font-size:12px;color:var(--muted);margin:0}.sst{font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px;margin-left:auto}.sst.x{background:var(--bad-bg);color:var(--bad)}.sst.o{background:var(--ok-bg);color:var(--ok)}
+.sec.cur{box-shadow:0 0 0 2px var(--pima)}.ans.open.mark-x{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}
+.foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px;min-height:36px;cursor:pointer}
+.btn.danger{color:var(--bad)}
+.sync{font-family:var(--mono);font-size:11px;color:var(--muted)}
+:focus-visible{outline:2px solid var(--pima);outline-offset:2px}
+/* 허브: 학습부 번호 고르기 */
+.boards{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 1px}.boards::-webkit-scrollbar{display:none}
+.boards button{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:5px 10px;cursor:pointer;min-height:44px;text-align:left}
+.boards button b{font-family:var(--mono);font-size:13px}.boards button span{font-size:11px;color:var(--muted);white-space:nowrap}
+.boards button[aria-current="true"]{background:var(--end);color:var(--end-fg);border-color:var(--end)}.boards button[aria-current="true"] span{color:var(--end-fg);opacity:.85}
+.boards button i{font-style:normal;font-size:10.5px;font-family:var(--mono)}.boards .bx{color:var(--bad)}
+.boards .bmode{justify-content:center;font-size:11.5px;font-weight:700;color:var(--pima);line-height:1.25}
+.pgrp{flex:0 0 auto;display:flex;flex-direction:column;gap:3px;border-left:2px solid var(--pima);padding-left:6px}.plab{font-size:11.5px;font-weight:700;color:var(--pima)}.prow{display:flex;gap:6px}
+.vt{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-top:6px}
+.vt button{border:0;background:var(--panel);padding:6px 16px;min-height:36px;font-weight:700;font-size:13px;cursor:pointer}
+.vt button[aria-pressed="true"]{background:var(--end);color:var(--end-fg)}
+#ov{display:flex;flex-direction:column;gap:12px}
+.ovh,.ove{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.ovt{font-size:12px;color:var(--muted);margin-bottom:4px}
+.hr{display:grid;grid-template-columns:52px minmax(0,1fr);gap:6px;padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.hr:last-of-type{border-bottom:0}.hr.on{background:color-mix(in srgb,var(--pima-bg) 60%,transparent);border-radius:8px}
+.hn{border:0;background:none;display:flex;flex-direction:column;align-items:flex-start;padding:2px;cursor:pointer}
+.hn b{font-family:var(--mono);font-size:13px}.hn span{font-size:11px;color:var(--muted)}
+.hc{display:flex;flex-wrap:wrap;gap:4px}
+.hcp{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.hcp.s,.oc.s{border-color:var(--bad)}
+.ovt2{font-size:16px;font-weight:700;margin-bottom:8px}.ovt2 b{font-family:var(--mono)}.ovt2 span{font-size:12px;color:var(--muted);font-weight:500}
+.fs{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;padding:6px 0}
+.fn{width:24px;height:24px;border-radius:50%;background:var(--end);color:var(--end-fg);font-size:12px;font-weight:700;display:grid;place-items:center;font-family:var(--mono)}
+.fh{font-size:14px;font-weight:700;margin:2px 0 4px}
+.fc{display:flex;flex-direction:column;gap:4px}
+.fr{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}
+.oc{font:inherit;font-size:13px;font-weight:700;border:1.5px solid var(--line);background:var(--panel);border-radius:8px;padding:3px 8px;cursor:pointer;min-height:32px}
+.oc small{font-weight:500;font-size:10.5px;color:var(--bad)}
+.oc.mo{background:var(--ok-bg);border-color:var(--ok)}.oc.mx{background:var(--bad-bg)}
+.fk{font-size:12.5px;color:var(--muted)}
+.ax2{border:1px solid color-mix(in srgb,var(--pima) 35%,var(--line));background:color-mix(in srgb,var(--pima-bg) 50%,var(--panel));border-radius:12px;padding:8px;margin-bottom:8px}
+.axq{font-size:13px;font-weight:700;color:var(--pima);margin-bottom:6px}
+.axc{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
+.axi{font:inherit;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:2px;cursor:pointer}
+.axi .axt{font-family:var(--mono);font-size:11px;color:var(--pima)}.axi b{font-size:13.5px}.axi span:last-child{font-size:12px;color:var(--muted)}
+.lg2{font-size:11px;color:var(--muted);margin-top:6px}
+
+.npf{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 0 8px}.npf .chip{flex:0 0 auto}
+.nwrap{background:#05070b;border-radius:14px;position:relative;overflow:hidden;touch-action:none}
+#cv{display:block;width:100%;aspect-ratio:1/1;cursor:grab}
+.nbt{position:absolute;top:8px;right:8px;display:flex;gap:6px}
+.nbt button{background:#121822;color:#e8edf5;border:1px solid #2a3344;border-radius:8px;min-width:40px;min-height:40px;font-size:16px;cursor:pointer}
+.nbt button[aria-pressed="true"]{background:#0F6E56}
+.ninfo{font-size:12.5px;line-height:1.55;color:#e8edf5;background:#0b0f16;border-top:1px solid #2a3344;padding:8px 12px;min-height:46px}
+.ninfo .btn{margin-top:6px;min-height:40px;font-weight:700}
+
+/* v4: 한 칸씩 보기 · 한 줄 바 · 촘촘한 줄 */
+h1{font-size:17px}.wrap{gap:10px;padding-block:10px 96px}
+.bar{gap:6px;padding:6px 0}
+.flab{font-size:12px;font-weight:700;color:var(--pima)}
+.opts{display:flex;flex-direction:column;gap:6px}.opts[hidden]{display:none}
+.jump{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:1px}.jump::-webkit-scrollbar{display:none}
+.jump button{flex:0 0 auto;min-width:32px;height:32px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font-family:var(--mono);font-size:12.5px;cursor:pointer;padding:0 6px}
+.jump .x{border-color:var(--bad);color:var(--bad);background:var(--bad-bg)}.jump .o{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.jump .cur{background:var(--end);color:var(--end-fg);border-color:var(--end);font-weight:700}
+.act{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;justify-content:center}
+.act .btn{min-height:46px;min-width:46px;font-weight:700}.act .grow{flex:1;max-width:440px}
+.sec{padding:10px 12px;gap:6px}.sec h2{font-size:15px}
+.tree li{margin:3px 0}.tree ul{margin-left:8px;padding-left:9px}
+.nd{gap:4px}.edge{font-size:11.5px;padding:0 6px}
+.ans{min-height:30px;padding:3px 9px;font-size:13px;min-width:88px;border-radius:8px}
+.cards{gap:4px}.card{padding:6px 8px;gap:3px}.card .q{font-size:13px}.sub2{margin:2px 0 0;font-size:12px}
+.note{font-size:11.5px}
+@media (max-width:520px){.tree ul{margin-left:6px;padding-left:9px}.ans{min-width:96px}}
+</style>
+</head><body>
+<div class="wrap">
+  <header>
+    <h1 id="ttl">감각계학 인출판</h1>
+    <div class="sub" id="subt"></div>
+  <div class="vt" role="group" aria-label="화면"><button type="button" data-view="ov" aria-pressed="true">조망</button><button type="button" data-view="net" aria-pressed="false">연결망</button><button type="button" data-view="drill" aria-pressed="false">인출판</button></div></header>
+  <div id="ov"></div>
+  <div id="net" style="display:none"><div class="row" style="margin-bottom:6px"><div class="vt" role="group" aria-label="연결망 모드" style="margin:0"><button type="button" data-nm="3d" aria-pressed="true">3D 구</button><button type="button" data-nm="2d" aria-pressed="false">2D 그래프</button></div></div><div class="npf" id="npf"></div><div class="nwrap"><canvas id="cv"></canvas><svg id="g2" width="100%" style="display:none;touch-action:none"></svg><div class="nbt"><button type="button" id="nzi" aria-label="확대">+</button><button type="button" id="nzo" aria-label="축소">−</button><button type="button" id="nsp" aria-label="자동 회전" aria-pressed="true">⟳</button></div><div class="ninfo" id="ninfo"></div></div></div>
+  <nav class="boards" id="boards" aria-label="학습부 번호"></nav>
+  <div class="warn" id="warn" hidden></div>
+  <div class="bar">
+    <div class="row"><button class="chip" id="optBtn" aria-expanded="false" aria-controls="opts">⚙ 보기</button><span class="flab" id="flab"></span><span class="prog" id="prog"></span></div>
+    <div class="opts" id="opts" hidden>
+      <div class="row" role="group" aria-label="가리기 단계">
+        <button class="chip" data-lv="1" aria-pressed="true">종점만 가리기</button>
+        <button class="chip" data-lv="2" aria-pressed="false">조건까지 가리기</button>
+        <button class="chip" data-lv="0" aria-pressed="false">다 보기</button>
+      </div>
+      <div class="row" role="group" aria-label="보기">
+        <button class="chip" data-f="all" aria-pressed="true">전체</button>
+        <button class="chip" data-f="x" aria-pressed="false">✕만</button>
+        <button class="chip" data-f="new" aria-pressed="false">아직 안 한 것</button>
+        <button class="chip" data-f="yego" aria-pressed="false">예고만</button>
+        <button class="chip" data-f="trap" aria-pressed="false">야마 함정만</button>
+        <button class="chip" id="hideG" aria-pressed="false">○○ 숨김</button>
+      </div>
+      <div class="row"><button class="chip" id="viewMode" aria-pressed="false">전체 목록으로 보기</button><button class="chip" id="openAll">이 화면 전부 열기</button></div>
+    </div>
+    <div class="meter" aria-hidden="true"><i class="o" id="mo"></i><i class="x" id="mx"></i></div>
+    <nav class="jump" id="jump" aria-label="칸 이동"></nav>
+  </div>
+  <div id="board" class="board"></div>
+  <div class="foot"><button class="btn" id="closeAll">전부 다시 가리기</button><button class="btn danger" id="reset">○✕ 기록 지우기</button><span class="sync" id="sync">이 기기에 저장</span><span class="sync" id="logd"></span></div>
+  <div class="act" id="act"></div>
+  <p class="sub">한 칸씩 보기: 아래 버튼이나 좌우로 밀어서 칸을 넘겨요 · 위 번호로 바로 이동. 칸(질환) 단위로 가지 라벨을 보고 소리 내서 말한 다음 «이 칸 전부 열기» → 틀린 줄만 눌러 ✕ → «다 ○ → 다음». 키보드: Space 열기 · 1 다 ○ 후 다음 · ↑↓ 칸 이동. ✕만 모아 보기로 다음 날 첫 10분에 다시 봅니다. 착석 첫 10분은 «예고만»(26피마·★·王·녹취). 다른 날 두 번 연속 ○면 ○○가 붙고, «○○ 숨김»으로 시험 전 주말까지 치워 둬요.</p>
+</div>
+
+<script>
+// 트리 노드: {e:가지 라벨(보임), c:조건(보임·2단계에서 가림), a:종점(가림), n:메모, p:26피마, kids:[]}
+let S=[];
+let KEY='';
+const BOARDS=[
+{key:"gk-25-03",no:"26-02",prof:"신봉석",short:"피부 구조·증상·진단",title:"피부 구조와 기능 · 증상 · 증후와 진단",sub:"감각2 · 신봉석P · 26-02번 학습부 (작년 03번 정민수 학습부) · 2장정리 2쪽",warn:'',S:[
+ {id:'s1',no:'1',t:'두께 · 역할',
+  tree:[{root:'두께 · 역할',kids:[
+   {e:'표피 얇음 / 두꺼움',a:'얇음 = 눈꺼풀 · 두꺼움 = 손바닥'},
+   {e:'진피 두꺼움 / 얇음',a:'두꺼움 = 등 · 얇음 = 음낭(학습부) · 안검(옛 답)'},
+   {e:'혈관',a:'표피에는 혈관 ✕ → 유두진피부터 혈관',n:'26 표피 혈관 ✕ · 유두진피부터 혈관 · ✎ 진피부터 혈관 존재 (저산소, 괴사, 사이토카인)',p:1},
+   {e:'26 피부 역할',a:'장벽 + 가장 넓은 면역 · 비만 = 만성 염증',p:1}]}]},
+
+ {id:'s2',no:'2',t:'표피 세포 4종 (★)',
+  tree:[{root:'표피 세포 4종',n:'★',kids:[
+   {e:'순서',a:'각질형성 90% > 멜라닌 8% > 랑게르한스(3위) > 머켈(가장 적음 · 감각)'},
+   {e:'각질형성세포',a:'전층 · 90% · 표피 주세포'},
+   {e:'멜라닌세포',a:'기저층 · 색소 · 수지상 8% · S-100'},
+   {e:'랑게르한스',a:'가시층 · 기저층 위 · APC · 모식도 (다) · S-100 · 테니스라켓 과립',n:'✎ 파란 줄 모두 랑게르한스세포 설명'},
+   {e:'머켈세포',a:'기저층 · 감각 · 가장 적음'},
+   {e:'비율 · 숫자',a:'멜라닌 : 기저세포 = 1 : 4~10(항상 기저세포가 많음) · epidermo-melanin unit 1 : 36 · 멜라닌세포 출현 8주 (3개월 → 8주)'},
+   {e:'26',kids:[
+     {e:'구성',a:'4세포뿐 · 림프구 등 염증세포 = 비정상',p:1},
+     {e:'melanosome',a:'핵 위 우산 → UV 차단',p:1},
+     {e:'멜라닌세포 · 추위',a:'추위(영하 4℃↓)에 약함 → 냉동치료 후 저색소',p:1},
+     {e:'26new 노년 하얀 점',a:'모두 백반증은 아님 (10년마다 10%↓)',p:1},
+     {e:'LC · UV',a:'UV → LC 림프절로 도망 → 면역↓ · LC 사지 밀도↑ · 나이·햇빛에 감소 · 림프절 제시 후 apoptosis',n:'26 · 26new',p:1}]}]}],
+  traps:[['인종차 = 세포 수','melanosome 크기·분포·합성'],['감각 관련 = 랑게르한스','머켈'],['림프구가 가장 적다','림프구는 구성 세포 아님'],['진피 성분(섬유모세포·혈관) = 표피','진피 성분은 표피 ✕ · 부정형세포 ✕']],
+  pairs:[['랑게르한스','머켈','APC · 가시층 ↔ 감각 · 가장 적음 · 기저층','']]},
+
+ {id:'s3',no:'3',t:'층 · 과립 · 기저막 (★25P)',
+  tree:[{root:'층 · 과립 · 기저막',n:'★25P',kids:[
+   {e:'지질 분비',a:'lamellar body → 과립층',n:'✎ 피부 촉촉'},
+   {e:'구조 단백질',a:'keratohyalin — profilaggrin · loricrin',n:'✎ 피부 단단'},
+   {e:'과립층 없음',a:'점막'},
+   {e:'각질화 기간',a:'기저→각질층 2주 + 탈락 2주 = 4주 · 건선 turnover 2~3일'},
+   {e:'기저막대 4칸',a:'원형질막 → 투명판(가장 약함) → 기저판 → 고정원섬유(가장 깊음·부착)'},
+   {e:'26',kids:[
+     {e:'각질층',a:'핵 ✕ · 죽은 세포 · Brick and mortar = 각질 벽돌 + 기름 회반죽',n:'✎ 면역기능 · 20P 21P',p:1},
+     {e:'26new 층수',a:'기저 1 · 가시 4~8 · 과립 1~3 · 각질 10~25',p:1},
+     {e:'DEJ',a:'유두진피 깍지 · pinpoint bleeding = 표피 다 벗겨지고 진피 시작',p:1},
+     {e:'흉터',a:'얼굴은 부속기 많아 흉터 ✕ · 얼굴 외 점 빼면 100% 흉터',p:1},
+     {e:'노인',a:'lamina lucida 노출 → 자가항체 → 유천포창(BP)',p:1},
+     {e:'녹취 까짐 / 궤양',a:'까짐(표피만) = 흉터 ✕ / 궤양(진피) = 흉터',n:'녹취',p:1}]}]}],
+  traps:[['가시층에서 lamellar granule 지질 분비','과립층 (가시층은 축적 시작)'],['profilaggrin이 지질','keratohyalin 단백질'],['기저층 → 탈락 2주','4주']],
+  pairs:[['lamellar body','keratohyalin','지질 ↔ 단백질','',1]]},
+
+ {id:'s4',no:'4',t:'진피 섬유',
+  tree:[{root:'진피 섬유',kids:[
+   {e:'한 줄',a:'눌린 자국 회복 = 탄력섬유 · 무정형 채움 = 기질 · 노화로 증가 = 자반'},
+   {e:'아교섬유',a:'75% = 피부 건조 중량 · 장력'},
+   {e:'탄력섬유',a:'elastin / microfibril = 90 / 10% · 탄력성'},
+   {e:'기질',a:'무정형 채움'},
+   {e:'26 아교 · 탄력',a:'아교 = 장력 · 탄력 = 탄력성 (王)',p:1},
+   {e:'26new 유두 / 그물진피',a:'유두진피 = 가는 콜라겐 · 그물진피 = 굵은 콜라겐',p:1},
+   {e:'✎ 노화',a:'전부(아교섬유밀도, 유두진피, 기질, 표피두께) 감소, 자반만 증가',n:'✎ 내 메모'}]}],
+  traps:[['콜라겐섬유(베개 자국)','탄력섬유']]},
+
+ {id:'s5',no:'5',t:'땀샘 · 피지샘 (#암기2)',
+  tree:[{root:'땀샘 · 피지샘',kids:[
+   {e:'한 줄',a:'에크린 = 피부에 직접 · 콜린성 / 아포크린 = 털집 · 단두분비 · 냄새는 세균 분해 후 / 피지샘 = 털집 · 손바닥 없음'},
+   {e:'에크린',kids:[
+     {e:'여는 곳',a:'피부에 직접'},
+     {e:'신경 · 분비',a:'콜린성 · 저장액'},
+     {e:'질환 · 부위',a:'다한증 · 손·발바닥 다수'}]},
+   {e:'아포크린',kids:[
+     {e:'여는 곳',a:'털집'},
+     {e:'신경 · 분비',a:'아드레날린성 · 단두분비로 구별'},
+     {e:'질환 · 부위',a:'액취증 · 액와'},
+     {e:'냄새',a:'냄새 ✕ (분비액 자체)'}]},
+   {e:'피지샘',kids:[
+     {e:'여는 곳',a:'털집 · 털 없이 6곳'},
+     {e:'부위',a:'손바닥 없음 · 손등은 모낭 연결'},
+     {e:'기능',a:'항균 · vit D 전구'},
+     {e:'26 노화',a:'보상적 비대 · 상처 치유 중요',p:1}]},
+   {e:'✎ 단두분비',a:'단두분비 ✕ · 피부 직접 분비(에크린) / 단두분비(관) ○(아포크린)',n:'✎ 내 메모'},
+   {e:'✎ 털 없이 6곳',a:'입점막·입술 경계부(Fordyce\'s spot) · 여성 유륜(Montgomery\'s tubercle) · 남성 포피 안쪽(Tyson\'s gland) · 소음순 · 눈꺼풀(Meibomian gland) — 모낭과 연관 없이',n:'✎ 내 메모'}]}],
+  traps:[['에크린 땀관은 모낭에 개구','피부에 직접'],['에크린은 단두분비로 구별','아포크린'],['분비액에서 냄새가 난다','세균 분해 후'],['손바닥에 피지샘','예외 목록에 없음']],
+  pairs:[['에크린','아포크린','피부 직접 · 콜린성 ↔ 털집 · 아드레날린성 · 단두분비','']]},
+
+ {id:'s6',no:'6',t:'손톱 · 털 (3·3·3)',
+  tree:[{root:'손톱 · 털',kids:[
+   {e:'보이는 matrix',a:'lunula(반달)',n:'✎ 까맣게 보인다'},
+   {e:'털 주기',a:'성장 3년 · 퇴행 3주 · 휴지 3개월 · 탈락 = exogen(탈락기)'},
+   {e:'하루 탈모 한계',a:'100개'},
+   {e:'손톱판',a:'2~3층 (학습부 본문 «3층»)'},
+   {e:'26 털',a:'털에도 melanocyte · bulge = 털세움근 부착 · 줄기세포',p:1},
+   {e:'26 휴지기 탈모',a:'큰 수술·출산 3개월 뒤',p:1}]}],
+  traps:[['모발은 휴지기에 탈락','exogen']]},
+
+ {id:'s7',no:'7',t:'감각 말단 (✕ 기출만)',
+  tree:[{root:'감각 말단',n:'✕ 기출만',kids:[
+   {e:'통증 · 소양 · 온도',a:'free nerve ending'},
+   {e:'유두층 촉각',a:'Meissner'},
+   {e:'깊은 곳 압박',a:'Pacini («상층» 오기)'},
+   {e:'더울 때 땀',a:'cholinergic'}]}],
+  boxes:[['같은 말','안검','눈꺼풀'],['같은 말','lamellar granule','lamellar body'],['같은 말','basal lamina','기저판 = 치밀판'],['같은 말','lamina lucida','투명판 = 막간공'],['같은 말','indeterminate cell','부정형세포'],['같은 말','Lunula','반달'],['같은 말','아포크린','아포크린 한선'],['같은 말','피지선','피지샘 = sebaceous gland'],['같은 말','자반증','senile purpura'],['같은 말','탄력섬유','elastic fiber']]},
+
+ {id:'s8',no:'8',t:'병변 정의 (★)',
+  tree:[{root:'병변 정의',n:'★',kids:[
+   {e:'한 줄',a:'팽진 = 두드러기 = 원발진 — 12시간 안에 사라지고 재발 · bulla vs vesicle = 5mm',n:'✎ 12시간 이내 소실 및 재발하므로 진료 시 병변이 없어도 모기 물린 것만으로 진단 가능'},
+   {e:'구진 / 판 / 결절',a:'작게 / 크게 솟음 / 진피 안 덩어리 · 구진 5mm~1cm («숫자 중요 X»)',n:'✎ papule / plaque / nodule'},
+   {e:'물집 bulla vs vesicle',a:'5mm 이상 · 반점 → 반 0.5~1cm'},
+   {e:'속발진',a:'비늘 · 딱지 · 열창 · 까짐 · 궤양 · 흉터'},
+   {e:'태선화 / 인설',a:'긁어 두꺼움 / 각질 덩어리 (가피 ✕)'},
+   {e:'녹취 까짐 / 궤양',a:'까짐 = 표피만 → 흉터 ✕ / 궤양 = 진피 → 흉터',n:'녹취',p:1}]}],
+  traps:[['판(크게 솟은 사진)','부어오름 = 팽진'],['두드러기 = 속발진','원발진'],['가피 = 각질 덩어리','인설']]},
+
+ {id:'s9',no:'9',t:'형태 → 질환 (★17·23P)',
+  tree:[{root:'형태 → 질환',n:'★17·23P',kids:[
+   {e:'과녁 (targetoid)',a:'erythema multiforme'},
+   {e:'반달 · 깨진 반지 (arcuate)',a:'두드러기 · SCLE'},
+   {e:'반지 (annular)',a:'백선(tinea corporis) · granuloma annulare · EAC'},
+   {e:'동전 (nummular)',a:'화폐상습진 · plaque psoriasis · discoid lupus'},
+   {e:'그물 (reticular) / 뱀 (serpiginous)',a:'livedo reticularis · cutis marmorata / cutaneous larva migrans'},
+   {e:'✎ #암기3',a:'1 Annular · 2 Nummular · 3 Reticular · 4 Serpiginous · 5 Targetoid · 6 Arcuate (사진 1~6 번호와 같음)',n:'✎ 내 메모'}]}],
+  traps:[['SCLE = reticular','arcuate'],['tinea corporis = reticular','annular']]},
+
+ {id:'s10',no:'10',t:'조직 소견 · 병리',
+  tree:[{root:'조직 소견',kids:[
+   {e:'유사각화증',a:'각질층에 핵 — 건선 · 곰팡이'},
+   {e:'가시세포증',a:'표피 두꺼움'},
+   {e:'해면화',a:'벌어짐 · 다리(desmosome) 남음'},
+   {e:'풍선변성',a:'바이러스'},
+   {e:'과립층',a:'정상 2~3층 · 고과립증 = 그 이상(4층·5층~) = lichen planus · 과립층감소 = 건선'},
+   {e:'26 가시세포해리',a:'완전 분리(물집) ↔ 해면화 = desmosome 보임',p:1},
+   {e:'✎ 26pf 건선',a:'parakeratosis(유사각화증) + hypogranulosis(과립층 감소)',n:'✎ 내 메모'},
+   {e:'✎ 과각화증 · 표피위축',a:'과각화증 = 각질층 두꺼움 · 표피위축 = 표피 얇아짐',n:'✎ 내 메모'}]}],
+  traps:[['이상각화증 = 각질층에 핵','유사각화증 (dys는 반대)']],
+  pairs:[['가시세포해리','해면화','완전 분리(물집) ↔ desmosome 보임','',1],['고과립증','과립층감소','lichen planus ↔ 건선','']]},
+
+ {id:'s11',no:'11',t:'피부과 검사 (★25P)',
+  tree:[{root:'피부과 검사',n:'★25P',kids:[
+   {e:'한 줄',a:'홍반/자반 = 압시경 · 바이러스 = Tzanck · 옴 = 오일 · 매독 = 암시야 · 우드등 = UVA 365nm'},
+   {e:'Diascopy',a:'압시경 유리로 누름 → 하얘짐 = 홍반 · 그대로 = 자반'},
+   {e:'Tzanck',a:'물집 긁어 염색 → 다핵거대세포 — 바이러스 O (herpes 감염증) · HSV/VZV 구별 ✕'},
+   {e:'오일 도말',a:'긁어 오일에 → 옴진드기 — 손가락 사이'},
+   {e:'암시야',a:'매독'},
+   {e:'우드등',a:'빛 365nm UVA · 치료는 UVB'},
+   {e:'단자 · 첩포 · 피내',a:'피부 반응 (알레르기 관련 피부검사 · 감별) · 스테로이드·항히스타민 → 위음성 · 고용량 스테로이드 중 ✕ · 중단 2~3주 · 혈액 검사는 상관없음'},
+   {e:'#참고 KOH vs Scabies oil',a:'목적: 진균 확인 / 옴진드기 확인 · 시약: KOH / Mineral oil · 검체: 각질 / 옴 굴 부위 · 관찰: 균사·포자 / 진드기·알·배설물'},
+   {e:'26 KOH',a:'곰팡이 100% 확진 · 전공의 1년차 필수',p:1}]}],
+  traps:[['Dermoscopy로 홍반/자반','Diascopy'],['KOH 용액(옴)','오일 (KOH에 진드기가 녹음)'],['우드등 = 자외선 B','A'],['매독 = 압시경·Tzanck','암시야']],
+  pairs:[['우드등','광선 치료','UVA 365nm ↔ UVB',''],['KOH','오일 도말','진균 ↔ 옴진드기','']]},
+
+ {id:'s12',no:'12',t:'옴 (✕ 기출만)',
+  tree:[{root:'옴',n:'✕ 기출만',kids:[
+   {e:'한 줄',a:'옴 = 손가락 사이 가려움 → 70~80% 옴 · 밤에 심함 · 가족 함께 치료'},
+   {e:'유아',a:'머리·얼굴까지 도포 · 2세 미만 린단 ✕ → 크로타미톤 3일 연속 (퍼메트린)'},
+   {e:'밤 · 가족 · 잠복',a:'밤에 심함 · 가족 함께 치료 · 감작 2~4주 (본문 «6주»)'},
+   {e:'완치 확인',a:'KOH 1달 (학습부 원문)'},
+   {e:'26 finger web',a:'가렵고 병변 → 70~80% 옴 · 잠복 6주 · 전원 동시 치료',p:1}]}],
+  traps:[['저녁에는 소양증이 거의 없다','밤에 심함'],['증상 없는 가족은 치료 안 함','가족 함께 치료 (전원 동시)']]},
+
+ {id:'s13',no:'13',t:'전신 소양증 원인 7가지',
+  tree:[{root:'전신 소양증',kids:[
+   {e:'원인 7가지',a:'당뇨 · 갑상선 · 월경 · 담도 · 신부전 · 철결핍 · 암'}]}],
+  boxes:[['같은 말','두드러기','팽진'],['같은 말','판','plaque'],['같은 말','결절','nodule'],['같은 말','인설','비늘'],['같은 말','딱지','가피'],['같은 말','극세포증','가시세포증'],['같은 말','기구상변성','풍선변성'],['같은 말','Diascopy','압시경'],['같은 말','챙크펴바른','Tzanck'],['같은 말','자색반','자반'],['같은 말',"Wood's light",'우드등'],['같은 말','darkfield','암시야'],['같은 말','Uracin','crotamiton']]}
+]},
+{key:"gk-26-06",no:"26-06",prof:"김성택",short:"포도막·유리체·녹내장",title:"포도막염 · 열공성 망막박리 · 녹내장",sub:"감각6 · 김성택P · 26-06번 학습부 (작년 25-22번) · 시안 D 2쪽 (내 필기 포함) · «망막18» = 감각18에서 옮긴 줄",warn:'',S:[
+ {id:'s1',no:'1',t:'포도막 · 유리체 기초',
+  tree:[{root:'포도막 · 유리체 기초',kids:[
+   {e:'포도막(중막)',a:'홍채 · 섬모체(=모양체) · 맥락막 · 내막 = 망막'},
+   {e:'눈의 내용물',a:'방수 · 수정체 · 유리체'},
+   {e:'흑색종',a:'«어린이·동양인·홍채·양성·즉시 적출» ✕'},
+   {e:'유리체',a:'부피 2/3 · 4mL · 물 99% · 혈관 ✕ 투명한 젤리 같은 조직 · 나이 들면 gel 액화'}]}],
+  traps:[['유리체 1/3 · 0.4mL','2/3 · 4mL'],['유리체 물 75%','물 99%']]},
+
+ {id:'s2',no:'2',t:'포도막염 — 원인 · 위치 (★ 위치가 중요하다)',
+  tree:[{root:'포도막염 uveitis',n:'★ 교수님 강조',kids:[
+   {e:'한 줄',a:'앞 = B27 강직성척추염 · 중간 = 눈더미 · 뒤 = 감염성 · 전체 = B51 베체트(6종) → 감염 R/O → 스테로이드 → 면역억제제 + 산동제'},
+   {e:'앞',a:'강직성척추염 (HLA-B27) — 급성 홍채염의 50~60% · 재발 잦지만 경함'},
+   {e:'중간',a:'섬모체평면부 · 눈더미 snowbank'},
+   {e:'뒤 (=감염성)',a:'톡소(고양이) · Toxocariasis(한쪽 눈 한 개 육아종) → 개회충 = albendazole · 유리체혼탁'},
+   {e:'주변부',a:'ARN — virus(HSV, VZV) · CMV(AIDS) · 후극부 보존 · 망막박리 70% · 반대 눈 2~3개월'},
+   {e:'전체',a:'베체트 (HLA-B51) — 25~35세 · major 4 = 구강궤양·외음부궤양·포도막염·결절성홍반(일본 연구위원회) · 양안 · 앞방축농 심함'},
+   {e:'전체 6종',a:'«베사보교결매» = 베체트·사르코·VKH·교감·결핵·매독 — 밖이면 «관련 없는 것»의 답'},
+   {e:'감염성 / 비감염성',a:'감염성 세균 = 매독·결핵·나병·라임 (매독·결핵 = 전체 · 라임 = 감염성) ／ 비감염성(스테로이드) = VKH·사르코·베체트(자가면역)·류마티스'},
+   {e:'가장 많은 원인',a:'특발성이 가장 많다 (2006 «원인을 찾는 경우가 많다» ✕)'}]}],
+  traps:[['베체트 한눈','양안'],['B27 ↔ B51 뒤집기','전체·베체트는 51'],['원인을 찾는 경우가 많다','특발성이 가장 많다']],
+  pairs:[['HLA-B27','HLA-B51','앞 · 강직성척추염 ↔ 전체 · 베체트','']]},
+
+ {id:'s3',no:'3',t:'포도막염 — 검사 · 소견 · 치료',
+  tree:[{root:'포도막염 검사 · 치료',kids:[
+   {e:'소견 → 위치',kids:[
+     {e:'앞방축농 · KP · 섬모충혈 · 홍채후유착(post. synechia)',a:'앞'},
+     {e:'눈더미 snowbank',a:'중간'},
+     {e:'유리체혼탁',a:'뒤'}]},
+   {e:'육아종 포도막염',a:'홍채결절(iris nodule: Busacca, Koeppe) · 굳기름KP = 육아종'},
+   {e:'각막화상',a:'외상'},
+   {e:'치료 ①',a:'감염 R/O'},
+   {e:'치료 ②',a:'스테로이드 — 국소점안 · 유리체강내 주입 · 전신투약 · 전신 스테로이드 경구복용 효과'},
+   {e:'치료 ③',a:'면역억제제 — 스테로이드 부작용 줄이려고'},
+   {e:'기본 답',a:'산동제(조절마비) — 후유착 방지 · 섬모체근 연축↓'},
+   {e:'기생충',a:'개회충 → albendazole'},
+   {e:'★ 시험',a:'산동(포도막염) ↔ 축동(급성 폐쇄각녹내장) 구분',n:'★ 교수님 강조'}]}],
+  traps:[['눈더미 = 앞','중간'],['굳기름KP 비육아종','육아종'],['동공수축제가 나오면 맞는 답','«틀린 것»의 답 (산동제가 기본)'],['톡소 = 기생충약','약은 개회충']],
+  pairs:[['포도막염','급성 폐쇄각녹내장','산동 ↔ 축동','',1]]},
+
+ {id:'s4',no:'4',t:'열공성 망막박리 — 원인 · 증상 · 검사',
+  tree:[{root:'열공성 망막박리 RRD',kids:[
+   {e:'한 줄',a:'액화 → PVD → 날파리·광시(견인) → 열공 → 박리 · 비문증 → 무통성 시력저하 + 들뜬 망막 → 박리 없음 = 레이저 / 있음 = 수술'},
+   {e:'흐름',a:'나이 들면 gel 액화 → PVD → 날파리·광시(견인) → 열공 → 박리'},
+   {e:'별모양',a:'정상 · 무증상'},
+   {e:'증상',a:'비문증 → 무통성 시력저하 + 들뜬 망막 = 열공성 망막박리 → 수술'},
+   {e:'층',a:'망막 안에서 신경망막층과 색소상피층(10번째 층)이 분리'},
+   {e:'황반',a:'황반 침범 시 실명'},
+   {e:'망막18',a:'비문증 + 광시증 → 커튼 증례 · 사진에 들뜬 망막 = 망막박리(색소상피층 ↔ 신경망막층) · 박리 조건 3가지 = 열공 · 유리체 액화 · 견인'},
+   {e:'검사',a:'세극등 → 앞 1/4만 · 뒤 → 특수렌즈 · 초음파(혼탁·출혈 시)'}]}],
+  traps:[['맥락막에서 망막 분리','망막 안에서 신경망막층과 색소상피층 분리'],['주변부라 시력 무관','황반 침범 시 실명'],['액화되면 시력 개선 · 젤 평생 유지','나이 들면 gel 액화'],['비문증·광시증은 초기증상이 아니다','초기증상 맞음']]},
+
+ {id:'s5',no:'5',t:'열공성 망막박리 — 치료 · 수술',
+  tree:[{root:'망막박리 치료',kids:[
+   {e:'치료 ①',a:'뒤유리체 박리(PVD) → 치료하지 않고 관찰'},
+   {e:'치료 ②',a:'열공만(박리 없음) → 레이저 — 유착 1주 필요'},
+   {e:'치료 ③',a:'박리 있음 → 수술 (기본 답 · 레이저·약물 단독 ✕)'},
+   {e:'공막돌륭술',a:'안구 밖(스펀지) · 견인 직접 제거 ✕ · 합병증 적음 → 젊은 사람 · 20·30대'},
+   {e:'유리체절제술',a:'안구 안(절개창 3개) · 견인 직접 제거 ○ · 합병증 백내장·녹내장·의인성 열공 · 40·50대 이상'},
+   {e:'절제술 술기',a:'절개창 3개(윤부 3~4mm 평면부) ① 관류액 주입: 수술 중 안압 일정 ② 눈 속 조명: 시야 확보 ③ 절제침(vitreous cutter): 유리체 흡입·절개 · 관류액 채우고 레이저로 주변부 광응고 · 관류액 남겨도 됨(1주 뒤 빠짐) · 유리체 혼탁의 치료나 망막박리의 재유착'},
+   {e:'망막18 예후',a:'열공이 박리됨 → 수술 (약물·관찰 ✕) · 황반 침범 전 → 수술 예후 좋음 · 황반 침범 → 실명'},
+   {e:'망막18 주사 자리',a:'안전한 주사·수술 자리 = 검은자에서 3~4mm · 실리콘 오일 제거 3~4개월'}]}],
+  traps:[['PVD = 공막돌륭술','관찰'],['공막돌륭술 = 견인 직접 제거','유리체절제술이 직접 제거'],['유리체절제술 합병증 적다','백내장·녹내장·의인성 열공'],['관류액(평형염액) 완전히 제거','남겨도 됨 (1주 뒤 빠짐)']],
+  pairs:[['공막돌륭술','유리체절제술','안구 밖 · 20·30대 ↔ 안구 안 · 40·50대 이상 · 견인 직접 제거','']]},
+
+ {id:'s6',no:'6',t:'녹내장 ① 진단 — 방수 · 안압',
+  tree:[{root:'녹내장 진단',n:'★ 교수님 강조',kids:[
+   {e:'한 줄',a:'발생·진행 = 안압 · 유두 = 수직·패임·C/D ≥0.6 · 시야 = 코쪽계단 · 기능·예후 = 시야검사'},
+   {e:'방수',a:'생산 2~3 μL/min → 유출 섬유주 → 쉴렘관 90% · 포도막공막 10%(홍채뿌리와 모양체 주변)'},
+   {e:'앞방각 유출로',a:'d 섬유주 → 쉴렘관(안 보임) · 구조 아님 → 수정체'},
+   {e:'가장 밀접',a:'발생·진행 = 안압'},
+   {e:'안압 수치',a:'정상 10~21 mmHg (평균 15) · 의심 >21'},
+   {e:'양안 차',a:'정상 ≤3 · 의심 ≥5'},
+   {e:'위험인자 폐쇄각',a:'작은 눈(원시·짧은 안축장·얕은 전방) · 여성 · 고령 · 엎드린 자세, 장시간 반복적인 고개숙인 자세(신민호)'},
+   {e:'위험인자 개방각',a:'근시 · 흑인 · 가족력 · 스테로이드 (거의 증상 못 느낌)'},
+   {e:'위험요인',a:'당뇨병 · 고혈압 · 근시 · 연령(조절불가) · 가족력'}]}],
+  traps:[['«0.4 이하» · «21 이하»','정상 쪽 — 부등호 확인']]},
+
+ {id:'s7',no:'7',t:'녹내장 ① 진단 — 검사 · 유두 · 시야',
+  tree:[{root:'녹내장 검사',kids:[
+   {e:'검사 5',a:'① 안압 ② 전방각경(뚫려 있으면 개방각 · 막혀 있으면 폐쇄각) ③ 유두 ④ 시야 = 기능·예후 인자(기본 답 · 없으면 OCT) ⑤ OCT'},
+   {e:'C/D(유두함몰비)',a:'정상 ≈0.4 · 의심 ≥0.6 (옛 0.4) · 양안 차 ≥0.2'},
+   {e:'녹내장 ○ / 아님 ✕',kids:[
+     {e:'수직',a:'vertical oval cup ／ ✕ horizontal'},
+     {e:'패임(=감소)',a:'neural rim notching(시신경테패임) ／ ✕ 유두테 «증가»'},
+     {e:'동심성 · 위축',a:'peripapillary atrophy ／ ✕ 창백'},
+     {e:'출혈',a:'disc hemorrhage ／ ✕ 부종(ICP) — 유두 부종과 상관없음'}]},
+   {e:'안압기구',a:'함입형 = Tono-pen (쉬외츠와 같은 칸) · 압평형 = NCT · Perkins · Draeger · 골드만(가장 정확)'},
+   {e:'시야',a:'녹내장 = 수평 경계 «코쪽계단» · 중심부근암점 → 계단 → 활모양(arcuate) → 이중'},
+   {e:'시야 패턴 → 병변',a:'코쪽계단(수평 경계) = 녹내장 · 주변부협착 = POAG 시야결손 · 수직 경계(반맹·사분맹) = 뇌 · 동측반맹 = 시교차 이후 시로 · 하측반맹 = NAION · 상사분맹 = 측두엽'},
+   {e:'급성 폐쇄각 검사',a:'전방각경'}]}],
+  traps:[['주변부협착 «가장»','코쪽계단'],['ERG/VEP = 녹내장 검사','시신경염 검사']],
+  pairs:[['수평 경계','수직 경계','녹내장(코쪽계단) ↔ 뇌(반맹·사분맹)',''],['함입형','압평형','Tono-pen ↔ NCT · Perkins · Draeger · 골드만','']]},
+
+ {id:'s8',no:'8',t:'녹내장 ② 종류 — 분기 · 증상',
+  tree:[{root:'녹내장 종류',kids:[
+   {e:'한 줄',a:'안통·두통·구토 + 한쪽 고안압 = 급성 폐쇄각 → 2% 필로카르핀(축동) + 만니톨·아세타졸아마이드 → 레이저 홍채절개술 ／ 만성 = PG 1st'},
+   {e:'① 안통·두통·구토 + 한쪽 고안압',a:'급성 폐쇄각 (국시에 자주 출제) — 안압 50~60 · 얕은 앞방 · 각막부종 · 중등도 산동(압력 증가로 동공조임근 마비) · 시력저하 · 상대적동공차단 · 어두운 곳 산동 시 발작'},
+   {e:'② 선행 병력',a:'CRVO·DR → 신생혈관녹내장 · 스테로이드 → 스테로이드녹내장(단기면 중단 시 호전)'},
+   {e:'③ 유두·시야 이상',a:'안압↑ → POAG(무증상 · 약물 우선) · 안압 정상 → NTG(한국 77%) · 손상 없음 → 고안압증'},
+   {e:'④ 영아',a:'선천 — 열성(산발성 · 10% 열성) · 각막 ≥12mm · 태생기 예후 나쁨'},
+   {e:'망막18 기전',a:'급성 폐쇄각 기전 = 동공차단 → 생리적 = 상대적 → 앞방각 폐쇄 · 해부 = 얕은 전방 · 원시안 · 호발 50~60대 여자'},
+   {e:'망막18 증상',a:'안압 60~70 → 통증 → 안통 + 두통 ／ 각막 부종·혼탁 · 시력 blurred vision'},
+   {e:'망막18 정의',a:'가장 밀접한 위험인자 = 안압(가장 확실 · 조절 가능) · 연령 = 조절 불가 ／ 녹내장 = 시신경병증 + 시야결손 · 고안압증 = 21 이상 + 손상 없음'}]}],
+  traps:[['통증 안구에 국한 · 시력 정상·각막 이상 없음 · 전방이 깊다','두통·구토 · 시력저하 · 각막부종 · 얕은 앞방'],['선천 = 우성 · 안구 작아짐','열성 · 커짐'],['각막이 투명하다','각막 부종·혼탁'],['«상대적 동공차단»을 «생리적»과 다르다고 번복','생리적 = 상대적']],
+  pairs:[['POAG','NTG','안압↑ ↔ 안압 정상 (한국 77%)','']]},
+
+ {id:'s9',no:'9',t:'녹내장 ② 치료 — 급성 · 만성 · 수술',
+  tree:[{root:'녹내장 치료',kids:[
+   {e:'급성 폐쇄각 ①',a:'기본 답 2% 필로카르핀 — 축동제로 홍채를 펴 앞방각 개방'},
+   {e:'급성 폐쇄각 ②',a:'+ 만니톨 · 아세타졸아마이드(500·250mg)'},
+   {e:'급성 폐쇄각 ③',a:'→ 레이저 홍채절개술'},
+   {e:'★ 시험',a:'동공 축동제 — 동자를 줄여야 하는지 (포도막염 = 산동과 구분)',n:'★ 교수님 강조'},
+   {e:'약(만성) 생성↓',a:'β차단 · CAI(Carbonic anhydrase inhibitors) · α2'},
+   {e:'약(만성) 유출↑',a:'PG(Prostaglandin analogues) 1st · 필로카르핀 · 에피네프린'},
+   {e:'주의',a:'PG = 안내 염증 · β = 천식·심부전'},
+   {e:'수술',a:'선천 → 기본 답 gonio/trabeculotomy · 섬유주절제술(trabeculectomy · gold standard) → 실패 시 방수유출장치(Ahmed·Molteno)'}]}],
+  traps:[['급성 폐쇄각에 산동','축동 (산동 ✕)'],['Beta agonist가 치료제','blocker'],['장치 실패 후 섬유주절제술','섬유주절제술 → 실패 시 장치 (순서 반대)']],
+  boxes:[['같은 말','모양체','섬모체'],['같은 말','굳기름KP','육아종'],['같은 말','산동제','조절마비제'],['같은 말','층간 박리','신경망막 ↔ 색소상피'],['같은 말','공막돌륭술','scleral buckling'],['같은 말','절제침','vitreous cutter'],['같은 말','패임','감소'],['같은 말','골드만 압평형','가장 정확'],['같은 말','활모양암점','arcuate'],['같은 말','NTG','정상안압녹내장'],['같은 말','고안압증','ocular hypertension'],['같은 말','섬유주절제술','trabeculectomy'],['같은 말','방수유출장치','Ahmed·Molteno']],
+  pairs:[['β차단 · CAI · α2','PG · 필로카르핀 · 에피네프린','생성↓ ↔ 유출↑','']]}
+]},
+{key:"gk-25-13",no:"26-09",prof:"최훈",short:"세균·바이러스",title:"세균감염 · 바이러스질환",sub:"감각9 · 최훈P · 26-09번 학습부 (작년 13번 이민경 학습부) · 시안4 2쪽",warn:'',S:[
+ {id:'s1',no:'1',t:'피부 저항력 (#세균감염)',
+  tree:[{root:'세균에 대한 피부 저항 인자',kids:[
+   {e:'인자',a:'견고한 각질층·세포막 · 지연과민반응 · 피부·피지의 천연 항균물질 · 피부의 낮은 산성도(pH 5.5) · 불포화지방산·유리지방산'}]}],
+  traps:[['«높은 산성도»','낮은 산성도(pH 5.5)']]},
+
+ {id:'s2',no:'2',t:'농가진 — impetigo (소아 · 전염성 매우 높음 → 격리 · 치료)',
+  tree:[{root:'농가진',kids:[
+   {e:'한 줄',a:'접촉전염농가진 = 노란 딱지 층층 → 세균배양 → 뮤피로신 ／ 물집농가진 = 크고 흐물흐물한 물집 · Nikolsky(−)'},
+   {e:'증상',kids:[
+     {e:'접촉전염',a:'노란 딱지가 층층'},
+     {e:'물집',a:'크고 흐물흐물한 물집 · 신생아 · 병변에 균·염증(+) · Nikolsky −'}]},
+   {e:'진단',a:'진단 검사 → 세균배양'},
+   {e:'치료 ①',a:'국소적 → 뮤피로신 · retapamulin · fusidic acid'},
+   {e:'치료 ②',a:'넓음 → 경구 dicloxacillin · 1세대 세파'},
+   {e:'치료 ③',a:'재발 → 콧구멍 mupirocin'}]}],
+  traps:[['«물집에서 균 배양 필수»','4S 문장 — 4S는 수포 속 균 ✕']]},
+
+ {id:'s3',no:'3',t:'4S — 포도알균화상피부증후군 SSSS (★25)',
+  tree:[{root:'4S',n:'★25',kids:[
+   {e:'한 줄',a:'4S = 고열 + 압통성 홍반 → 젖은 화장지 표피 + Nikolsky(+) ← exfoliative toxin → DSG1'},
+   {e:'증상',kids:[
+     {e:'표지',a:'Nikolsky + · 점막 ✕'},
+     {e:'나이',a:'소아 2세↓ 62% · 5세↓ 98% — toxin 배출 안 되는 소아(사구체 기능↓) · 성인: 신부전·면역결핍·알코올·악성종양'},
+     {e:'형',a:'흔함 intermediate(접히는 부위 국한) · 심함 generalized — 둘 다 Nikolsky(+)'}]},
+   {e:'진단 ①',a:'수포 속 균 ✕ · 염증세포 ✕ — toxin이 혈액 타고 와서 수포'},
+   {e:'진단 ②',a:'표피 중간(상부) 분리 — 전층 괴사 = TEN'},
+   {e:'치료 ①',a:'항생제 · 수액'},
+   {e:'치료 ②',a:'NSAIDs · steroid 금기 · quinolone 18세↓ 금기(성장판)'},
+   {e:'치료 ③',a:'TEN보다 빨리 회복 1~2주 (TEN 4~6주 · 30%↑) · 사망 소아 <2% · 성인 10%'}]}],
+  traps:[['«intermediate Nikolsky(−)»','둘 다 Nikolsky(+)'],['«전신형 가장 흔함»','intermediate가 흔함'],['«점막 침범»','점막 ✕'],['«초기 전신 스테로이드 중요»','steroid 금기']],
+  pairs:[['4S','TEN','표피 중간(상부) 분리 · 1~2주 ↔ 전층 괴사 · 4~6주',''],['물집농가진','4S','Nikolsky − · 병변에 균(+) ↔ Nikolsky + · 수포 속 균 ✕','']]},
+
+ {id:'s4',no:'4',t:'연조직염 — cellulitis (다리 · 단독과 감별)',
+  tree:[{root:'연조직염',kids:[
+   {e:'한 줄',a:'연조직염 = 경계 모호 + 무좀에서 위로 · 진피+피하지방 → Cefazolin 1g IV'},
+   {e:'증상',kids:[
+     {e:'층 · 균',a:'진피 + 피하지방 · S. aureus · S. pyogenes · 경계 모호'},
+     {e:'단독',a:'가장자리 융기 · 오렌지 껍질 · 얼굴 = 진피 + 표층 림프관'}]},
+   {e:'진단',a:'균배양률 절반 이하 → 임상이 가장 중요'},
+   {e:'치료 ①',a:'급성기 → Cefazolin 1g IV(1세대 세파)'},
+   {e:'치료 ②',a:'재발 방지 → 무좀 치료 · benzathine 240만 IU 2~4주 IM · 동반질환'},
+   {e:'치료 ③',a:'MRSA 경한 → doxycycline 100mg 1일 2회 · clindamycin · TMP/SMX · minocycline ／ 중증 → vancomycin · MSSA → nafcillin · 1세대 세파(cephalexin)'},
+   {e:'비화농성 · 물린',a:'amoxicillin/clavulanate'}]}],
+  traps:[['«균배양률 매우 높다»','절반 이하 → 임상'],['«스테로이드 금기»','초기 적정량 사용'],['급성기 벤자틴 · Lamisil','급성기 → Cefazolin (벤자틴 = 재발 방지)'],['«MRSA = vancomycin» 직행','경한 MRSA → doxycycline 등 · 중증만 vancomycin']],
+  pairs:[['연조직염','단독','경계 모호 · 진피+피하지방 ↔ 가장자리 융기 · 진피+표층 림프관','']]},
+
+ {id:'s5',no:'5',t:'녹농균 질환 — Pseudomonas 4종',
+  tree:[{root:'녹농균 질환',n:'*위험인자와 특징 · *녹농균 4가지 암기',kids:[
+   {e:'한 줄',a:'녹농균 4종 = 괴저농창 · 녹색조갑 · 발가락사이 · 수영장 모낭염'},
+   {e:'괴저농창',a:'패혈증 후 괴사 궤양 · 적색 띠'},
+   {e:'녹색조갑',a:'물 노출 직업'},
+   {e:'수영장 · 욕조 모낭염',a:'1~4시간 내 가려운 구진'},
+   {e:'괴저농창 숙주',a:'혈액장애·면역억제 (백혈병·호중구감소증·재생불량빈혈·HIV·만성질환)'},
+   {e:'포도알균증 원인',a:'S. aureus 40% · 녹농균 20%'},
+   {e:'녹농균 아님',a:'농가진 · pyoderma gangrenosum(괴저성 농피증 = 괴저고름피부증) · 포도알균증(botryomycosis) · 유사단독(erysipeloid) · 오목각질융해증(pitted keratolysis)'}]}],
+  traps:[['사진 문항 «녹농균인가»에서 멈춤','숙주까지'],['pyoderma gangrenosum = 녹농균 (찍힌 답 ①)','pyoderma gangrenosum ≠ 녹농균']],
+  boxes:[['같은 말','Nikolsky(+)','밀면 벗겨짐'],['같은 말','Desmoglein1','DSG1'],['같은 말','DSG3·lamina lucida·papillary dermis','다른 수포병'],['같은 말','Benzathine','재발 방지'],['같은 말','Hyperbaric O₂','학습부 치료 목록 밖'],['같은 말','괴저고름궤양 vs 괴저고름피부증','≠ (다름)'],['같은 말','단독(Erysipeloid) 표기','유사단독']]},
+
+ {id:'s6',no:'6',t:'단순포진 — HSV',
+  tree:[{root:'단순포진',kids:[
+   {e:'한 줄',a:'HSV-2 = 천골신경절 · 성생활 ／ HSV-1 = 삼차신경절 · 포진상습진'},
+   {e:'신경절',a:'HSV-2 = 천골신경절 (개인 성생활) · HSV-1 = 삼차'},
+   {e:'포진상습진',a:'eczema herpeticum = HSV-1'},
+   {e:'전파',a:'무증상에도 전파 — HSV-2 무증상 전파 70%↑'},
+   {e:'재발',a:'재발은 덜 심함'},
+   {e:'치료',a:'원본 이 칸에 치료 없음'}]}],
+  traps:[['«무증상 시기 전파 ✕»','무증상에도 전파 (HSV-2 70%↑)'],['«성생활 = HSV-1»','HSV-2'],['«재발이 더 심함»','재발은 덜 심함']],
+  pairs:[['HSV-1','HSV-2','삼차신경절 · 포진상습진 ↔ 천골신경절 · 성생활','']]},
+
+ {id:'s7',no:'7',t:'수두 — varicella (★25)',
+  tree:[{root:'수두',n:'★25',kids:[
+   {e:'한 줄',a:'수두 = 이슬 모양 + 여러 단계 동시 + 흩어짐 · 두피·얼굴에서 시작 → 몸통 → 팔다리'},
+   {e:'증상',kids:[
+     {e:'분포',a:'얼굴·두피 시작 → 몸통 → 팔다리 · 여러 단계 동시'},
+     {e:'감별',a:'군집 + 편측 띠면 → 대상포진'},
+     {e:'잠복 · 흉터',a:'잠복기 10~23일(평균 14~15) · 긁거나 이차감염이면 흉터'}]},
+   {e:'진단 ①',a:'진단 = 임상 (특징적 발진 + 접촉력) · 배양·혈청 필수 ✕'},
+   {e:'진단 ②',a:'전염 = 발진 1~2일 전 ~ 모든 딱지까지 → 격리 · 주로 호흡기'},
+   {e:'진단 ③',a:'돌파감염 10~15% — 덜 전염 · 덜 심함'},
+   {e:'치료 ①',a:'12세 이상 → 경구 항바이러스제 · 성인 24시간 내'},
+   {e:'치료 ②',a:'성인 = 합병증↑ 수두폐렴(사망 10~30%) · 예후 나쁨'},
+   {e:'치료 ③',a:'소아 = 이차세균감염 m/c · 아스피린 금기(Reye) → acetaminophen'}]}],
+  traps:[['«백신 100% 예방»','돌파감염 10~15%'],['«소아 aspirin 해열»','아스피린 금기(Reye) → acetaminophen'],['성인 «합병증 낮다»','성인 = 합병증↑ (수두폐렴)']],
+  pairs:[['수두','대상포진','여러 단계 동시 · 흩어짐 ↔ 군집 + 편측 띠',''],['수두 항바이러스제','대상포진 항바이러스제','성인 24시간 내 ↔ 발진 후 72시간 내','']]},
+
+ {id:'s8',no:'8',t:'대상포진 — herpes zoster (VZV 재활성화 · 66세)',
+  tree:[{root:'대상포진',kids:[
+   {e:'한 줄',a:'대상포진 = 한쪽 띠 + 군집 수포 + 전구 통증 → 항바이러스제 72시간 내'},
+   {e:'증상',kids:[
+     {e:'분포',a:'띠 모양 홍반 판 · 흉부 55% · 뇌신경 20% · 편측 띠'},
+     {e:'Hutchinson sign',a:'코끝·코옆 → 안구 위험 2배↑ · 안구 대상포진 = PHN 위험인자'},
+     {e:'특수형',a:'램지헌트(V2·V3) · 신경원성방광(S3) — 예후 좋음'}]},
+   {e:'진단 ①',a:'PHN = 1~3개월 이상 · 60세↑ 50% (대상포진 후 신경통 · 신경 손상)'},
+   {e:'진단 ②',a:'백신: 재조합(Shingrix) 90~95% · 18세↑ 면역저하자 무조건 ／ 생백신 51.3%'},
+   {e:'진단 ③',a:'급성기·PHN 중 백신 권고 ✕ (걸린 뒤 맞으면 소용없음)'},
+   {e:'치료 ①',a:'경구/IV 항바이러스제 발진 후 72시간 내 (acyclovir · famciclovir · valacyclovir)'},
+   {e:'치료 ②',a:'초기 수포기 습포 · 국소 ✕ · SSRI ✕'},
+   {e:'치료 ③',a:'램지헌트 → 초기 전신 스테로이드'}]}],
+  traps:[['PHN «6개월»','1~3개월 이상'],['생백신 «90%»','생백신 51.3% (재조합 90~95%)'],['Hutchinson «위험 감소»','안구 위험 2배↑'],['«스테로이드 금기»','램지헌트 → 초기 전신 스테로이드'],['«국소 효과 좋다»','국소 ✕'],['«신경원성방광 수년»','예후 좋음']],
+  pairs:[['재조합 백신(Shingrix)','생백신','90~95% ↔ 51.3%','']]},
+
+ {id:'s9',no:'9',t:'기타 메모 (4쪽) · 같은 말',
+  tree:[{root:'기타 메모',n:'4쪽',kids:[
+   {e:'엔테로바이러스',a:'엄마도 같이 올 수 있음 · 손톱 모양 사진!'},
+   {e:'지아노티-크로스티 증후군',a:'(이름만)'},
+   {e:'사마귀',a:'자연치료 높다'},
+   {e:'Leser-Trelat sign',a:'지루각화증'},
+   {e:'Fizpatra',a:'피부섬유증'}]}],
+  boxes:[['같은 말','천공신경절','천골신경절'],['같은 말','포진모양습진','포진상습진'],['같은 말','Acetaminophen','타이레놀'],['같은 말','HZ ophthalmicus','안구 대상포진'],['같은 말','Ramsay-Hunt','램지헌트 = 안면마비'],['같은 말','재조합','사백신'],['같은 말','Neurogenic bladder','신경원성방광'],['같은 말','«합병증 발생 가능성이 낮다»(성인)','틀림']]}
+]},
+{key:"gk-25-21",no:"26-10",prof:"남기성",short:"외이·전정",title:"전정질환 · 외이질환",sub:"감각10 · 남기성P · 26-10번 학습부 (작년 25-21번) · 2쪽",warn:'',S:[
+ {id:'s1',no:'1',t:'말초 vs 중추 — 문진 첫 칸 · 표로 채점',
+  tree:[{root:'말초 vs 중추',kids:[
+   {e:'한 줄',a:'말초 = 체위 변동 + 구토 비례(심함) + 보상 ／ 중추 = 구토 약함 + 보상 안 됨 + 의식장애 · 보행실조'},
+   {e:'말초 — 내이 · 전정신경',a:'체위·두위 변동 영향 큼 (BPPV) · 오심·구토 어지럼에 비해 심함 · 보상 수일~십수일 · 난청 동반 가능 · 지속적이며 보상, 난청 동반'},
+   {e:'중추 — 뇌간 · 소뇌',a:'구토 상대적으로 약함 = 비례 ✕ · 비회전 · 보상 안 됨 · 의식장애 · 심한 보행실조 · 신경학적 증상 동반 · 시간 지나며 심해짐'}]}],
+  traps:[['«비례하지 않는다» = 말초','중추 — 인쇄 답 ⑤ 판도 표로 채점'],['«말초»를 묻는데 보상 ✕·의식장애 고르기','그건 중추 칸 문장']],
+  pairs:[['말초 현기증','중추 현기증','구토 비례(심함) · 보상 ↔ 구토 약함 · 보상 안 됨 · 의식장애','']]},
+
+ {id:'s2',no:'2',t:'전정 생리 — VOR · canal · 신경',
+  tree:[{root:'전정 생리',kids:[
+   {e:'한 줄',a:'VOR = 머리와 반대 + 10–15ms(가장 빠른 반사) + push-pull'},
+   {e:'VOR',a:'머리와 반대 방향 · 잠복기 10–15ms — 인체에서 가장 빠른 반사'},
+   {e:'이석기관',a:'utricle 수평 · saccule 수직'},
+   {e:'canal → 눈 근육',kids:[
+     {e:'HC',a:'동측 MR · 대측 LR (내직근/외직근)'},
+     {e:'PC',a:'동측 SO · 대측 IR (상사근/하직근)'},
+     {e:'AC',a:'SR · IO · 공통각 = AC + PC'}]},
+   {e:'신경',kids:[
+     {e:'상전정신경',a:'AC · HC · 난형낭'},
+     {e:'하전정신경',a:'PC · 구형낭'}]}]}],
+  traps:[['VOR «같은 방향»','머리와 반대 방향 («틀린 것»의 답)'],['PC 동측/대측만 바뀐 ①','동측 SO · 대측 IR'],['HC 외직근','동측 MR(내직근) · 대측 LR']],
+  pairs:[['utricle','saccule','수평 ↔ 수직',''],['상전정신경','하전정신경','AC · HC · 난형낭 ↔ PC · 구형낭',''],['HC','PC','동측 MR · 대측 LR ↔ 동측 SO · 대측 IR','']]},
+
+ {id:'s3',no:'3',t:'BPPV — 양성돌발두위현훈 (이해하는 게 중요)',
+  tree:[{root:'BPPV',kids:[
+   {e:'한 줄',a:'BPPV = 체위 변환 + 1분 이내 현훈 + 와우 증상 ✕ + 재발 50%'},
+   {e:'증상',kids:[
+     {e:'경과',a:'체위 바꿀 때 짧은 현훈 · 재발 50%'},
+     {e:'이석',a:'난형낭에서 떨어져 나감 (구형낭·난형낭 = 이석기관)'},
+     {e:'관내 / 팽대부릉정',a:'관내 = 빨대 안 굴러다님 · 팽대부릉정 = 벽 감지장치에 붙음'}]},
+   {e:'진단 ①',a:'Dix-Hallpike(45°) 양성 → 돌린 쪽 후반고리관 · 잠복 수 초 · 10초~1분 · 회전성 · Rt. post canal'},
+   {e:'진단 ②',a:'음성 → Head roll(90°) → 수평반고리관'},
+   {e:'진단 ③',a:'향지성(바닥 쪽) → 관내 → Bow 쪽 = 병변'},
+   {e:'진단 ④',a:'원지성(바닥 반대) → 팽대부릉정 → Lean 쪽 = 병변'},
+   {e:'Bow / Lean',a:'Bow = 고개 숙이기 · Lean = 뒤로 젖히기'},
+   {e:'치료 ①',a:'PC → Epley'},
+   {e:'치료 ②',a:'HC 관내 → 바비큐'},
+   {e:'치료 ③',a:'HC 팽대부 → 진동 → 바비큐'}]}],
+  traps:[['원지성에 Bow로 좌우','Lean 쪽 = 병변'],['답이 난형낭','반고리관'],['디펜히드라민·스테로이드','효과 없음'],['Dix-Hallpike 양성에 바비큐','Epley']],
+  pairs:[['향지성','원지성','관내 → Bow 쪽 ↔ 팽대부릉정 → Lean 쪽',''],['Dix-Hallpike','Head roll','45° · 후반고리관 → Epley ↔ 90° · 수평반고리관 → 바비큐','']]},
+
+ {id:'s4',no:'4',t:'메니에르병 — 시간 단위 반복 + 와우',
+  tree:[{root:'메니에르병',kids:[
+   {e:'한 줄',a:'메니에르 = 20분~12시간 · 2회↑ 반복 + 저음역 SNHL + 이명'},
+   {e:'증상',a:'반복 발작 + 이명 + 저음역 감각신경성 난청'},
+   {e:'진단',a:'시간 + 와우 증상으로 가름 (아래 감별 줄)'},
+   {e:'치료 ①',a:'저염식 하루 2g 이하'},
+   {e:'치료 ②',a:'청력 유지 → 이뇨제 · 중이강내 스테로이드 · 혈관확장제'},
+   {e:'치료 ③',a:'청력 손실 → 고실내 젠타마이신 (chemical ablation · 청력저하 부작용)'},
+   {e:'치료 ④',a:'내림프낭감압술 = 청력 유지 (청력 손실 가능)'}]}],
+  traps:[['«가끔·반복 + 이명» = 돌발성 난청','메니에르 (돌발성 난청은 단발)'],['«청력 손실» = 감압술','젠타마이신']],
+  pairs:[['젠타마이신','내림프낭감압술','청력 손실 ↔ 청력 유지','']]},
+
+ {id:'s5',no:'5',t:'전정신경염 — AVS · 말초 · 단발',
+  tree:[{root:'전정신경염',kids:[
+   {e:'한 줄',a:'전정신경염 = 24시간↑ 지속 현훈 + 난청 ✕ + 건측 향 자발안진 + 병변측 HIT'},
+   {e:'증상',a:'자발안진 방향 고정 → 향하는 쪽 = 건측 · 자연 회복 2~3주 (6개월 이내)'},
+   {e:'진단 ①',a:'HIT 교정성 단속운동 → 병변측'},
+   {e:'진단 ②',a:'caloric 저하 → 병변측 canal paresis'},
+   {e:'진단 ③',a:'자발안진 반대쪽 = 병변'},
+   {e:'치료 ①',a:'급성기 전정억제제(초기 3일) · 항구토제'},
+   {e:'치료 ②',a:'줄여 끊고 전정재활'}]}],
+  traps:[['«병변측 = 우측»(우향 안진)','자발안진 반대쪽 = 병변 (좌측)'],['전정신경염에 Epley','Epley는 BPPV 처치']]},
+
+ {id:'s6',no:'6',t:'소뇌경색 — 중추 AVS',
+  tree:[{root:'소뇌경색',kids:[
+   {e:'한 줄',a:'소뇌경색 = AVS + 주시 방향 따라 안진 전환 + HIT 정상 → MRI'},
+   {e:'증상',a:'방향 전환성 주시 안진 (혹은 반대) · 보호자가 부축해도 못 섬 · 안면 감각소실 = 뇌간 병변 신호'},
+   {e:'진단 ①',a:'HIT 단속운동 없음 = 중추'},
+   {e:'진단 ②',a:'MRI'},
+   {e:'치료',a:'원본에 치료 없음'}]}],
+  traps:[['HIT «관찰 안 됨» = 말초','중추 (복수정답 문항)'],['자발안진 방향만 보고 전정신경염','HIT · 주시 안진 전환 확인']],
+  pairs:[['전정신경염','소뇌경색','HIT 교정성 단속운동(+) · 방향 고정 ↔ HIT 정상 · 방향 전환성 안진','']]},
+
+ {id:'s7',no:'7',t:'감별 — 단발성 · 같은 말',
+  tree:[{root:'감별',kids:[
+   {e:'단발성',a:'돌발성 난청 · 전정신경염(하루 이상 · 난청 없는 지속 현훈) · 내이염'},
+   {e:'미로염',a:'청력저하'},
+   {e:'소뇌교각종양 · AICA 경색',a:'난청 + 어지럼'},
+   {e:'BPPV',a:'1분 이내 · 와우 ✕'}]}],
+  boxes:[['같은 말','후반규관','PC'],['같은 말','canalolithiasis','관내'],['같은 말','cupulolithiasis','팽대부릉정'],['같은 말','원지성','반지향성'],['같은 말','반구관 마비','canal paresis'],['같은 말','교정성 단속운동','catch-up saccade'],['같은 말','진정억제제','전정억제제'],['같은 말','저음영','저음역'],['같은 말','«비례하지 않는다»','«일치하지 않는다»'],['같은 말','공액근 짝','근육 쌍']]},
+
+ {id:'s8',no:'8',t:'이개혈종 — 외상',
+  tree:[{root:'이개혈종',kids:[
+   {e:'한 줄',a:'이개혈종 = 외상 + 삼각와 부종 → 흡인 / 절개 + 압박 2~3주'},
+   {e:'증상',a:'외상 후 삼각와 부종 · 방치 → cauliflower ear'},
+   {e:'진단',a:'크기로 가름 — 작음 예: 1.5cm'},
+   {e:'치료 ①',a:'작음 → 흡인 + triamcinolone'},
+   {e:'치료 ②',a:'큼 → 절개 · 제거 · 압박 2~3주'}]}],
+  traps:[['이개혈종에 아시클로버','대상포진 약 ✕']]},
+
+ {id:'s9',no:'9',t:'악성 외이도염 — 당뇨',
+  tree:[{root:'악성 외이도염',kids:[
+   {e:'한 줄',a:'악성 외이도염 = 당뇨·노인 + 외이도 육아 + 통증 심함 + 뇌신경 마비 → 녹농균'},
+   {e:'증상',a:'외이도 육아 · 통증 심함 · CN 7 · 9 · 10 · 11 침범 — 일반 외이도염은 마비 ✕'},
+   {e:'진단',a:'균 = 녹농균 (Pseudomonas aeruginosa)'},
+   {e:'치료 ①',a:'당뇨 조절 — 가장 중요'},
+   {e:'치료 ②',a:'항생제 외이도 밖까지 6주 이상'},
+   {e:'치료 ③',a:'나중에 괴사조직 제거 · 절제 · 첫 반응 = 통증 감소'}]}],
+  traps:[['원인균 S. aureus','녹농균 (S. aureus = 이절 · 국소형 균)'],['«가장 중요» = 항생제·영상·수술','당뇨 조절']]},
+
+ {id:'s10',no:'10',t:'급성 외이도염 — swimmer\'s ear (범발성)',
+  tree:[{root:'급성 외이도염',kids:[
+   {e:'한 줄',a:'급성 범발성 외이도염 = 수영 + 이개 견인통 + 외이도 발적·협착'},
+   {e:'증상',a:'귓바퀴 잡아당길 때 통증 · 외이도 협착 · 발적 · 귀 뒤 압통 → 유양돌기염'},
+   {e:'치료',a:'아래 외이 치료 원칙대로'}]}],
+  traps:[['림프절(결핵) · 가려움(진균증)','미끼 — 급성은 견인통']]},
+
+ {id:'s11',no:'11',t:'이진균증 — otomycosis',
+  tree:[{root:'이진균증',kids:[
+   {e:'한 줄',a:'이진균증 = 가려움 + 검은/흰 덩어리 → 국소 항진균제'},
+   {e:'증상',a:'가려움 · 검은 / 흰 곰팡이 덩어리'},
+   {e:'균',a:'검정 = A. niger 80% · 흰색 = A. fumigatus'},
+   {e:'치료',a:'국소 항진균제'}]}],
+  traps:[['항생제 점이액 · 스테로이드','국소 항진균제']],
+  pairs:[['A. niger','A. fumigatus','검정 80% ↔ 흰색','']]},
+
+ {id:'s12',no:'12',t:'외이 치료 원칙 O/X',
+  tree:[{root:'외이 치료 원칙',kids:[
+   {e:'원칙 5',a:'① 한 가지 ② 급성(통증)은 약하게 · 만성(가려움)은 적극적 ③ 산성 (이구 pH 6.5–6.8) ④ 충분한 용량 ⑤ 건조하면 습하게 · 습하면 건조 · 천공 → 이독성 없는 약'},
+   {e:'생물 이물',a:'알코올·에테르 → 관찰 하 겸자 제거'}]}],
+  traps:[['«강한 약부터»','급성은 약하게'],['«중성화» · «알카리»','산성 (복원집 답 ④ → ③ 정정)']]},
+
+ {id:'s13',no:'13',t:'Ramsay-Hunt — Herpes zoster oticus (VZV · 이성 대상포진)',
+  tree:[{root:'Ramsay-Hunt',kids:[
+   {e:'한 줄',a:'Ramsay-Hunt = 이개 수포 + 이통 + 안면마비 (+ 난청 · 어지럼) → VZV'},
+   {e:'증상',a:'이통 · 수포 · 안면마비 · 난청 · + 난청·어지럼 = CN VIII (SNHL 약 10%) · 60세 이상 · 50대 이후 여자 · 이통 심함'},
+   {e:'진단 ①',a:'원인 = VZV (슬상신경절)'},
+   {e:'진단 ②',a:'수포 ✕ → Bell · 마비 ✕ → HZO(좁은 뜻)'},
+   {e:'치료 ①',a:'acyclovir + 스테로이드'},
+   {e:'치료 ②',a:'예후 Bell보다 불량 · 완전회복 20% · 포진 먼저 25% = 양호'},
+   {e:'연골막염 감별',a:'이개 연골 전체 발적 · 부종 — 수포 · 안면마비 ✕'},
+   {e:'이름',a:'답 이름이 «Herpes Zoster Oticus»로 바뀌어도 Ramsay-Hunt와 같은 답 · 같은 지문 답 번호(②①⑤) 외우기 ✕'}]}],
+  traps:[['원인 HSV','VZV'],['수포 있는데 Bell','Ramsay-Hunt'],['이통 «적다»','Bell보다 심함']],
+  boxes:[['같은 말',"swimmer's ear",'범발성 = 급성 외이도염'],['같은 말','외이혈종','이개혈종'],['같은 말','otomycosis','외이도 진균증'],['같은 말','Pseudomonas','녹농균'],['같은 말','Herpes zoster oticus','Ramsay-Hunt'],['같은 말','대상포진','VZV'],['같은 말','포진','수포 = vesicle']],
+  pairs:[['Ramsay-Hunt','Bell 마비','수포(+) · 이통 심함 · 예후 불량 ↔ 수포 ✕','']]}
+]},
+{key:"gk-26-11",no:"26-11",prof:"최지윤",short:"수면무호흡·부비동",title:"수면무호흡 · 코 해부 · 부비동 질환 및 외상",sub:"감각11 · 최지윤P · 26-11번 학습부 (작년 25-19·25-05번) · 26피마 한 장 5쪽",warn:'',S:[
+ {id:'s1',no:'1',t:'① 코골이 · 수면무호흡 — 무호흡 유무 → 정의 → 유형 → 수술 효과',
+  tree:[{root:'코골이 · 수면무호흡',kids:[
+   {e:'한 줄',a:'수면무호흡 = 10초↑ · 시간당 5번↑ + 폐쇄성 90% → PSG 확진 → CPAP → 수술(소아 90% 호전)'},
+   {e:'무호흡 · SpO₂ 저하 없음',a:'각성 반복 + 음압↑ = 상기도저항증후군 (시간당 15회 이상 · 식도내압 10cmH₂O 이상 음압) ／ 소리만 = 단순 코골이 (자극이 없는 경우 / 자극은 있으나 기도 일부가 막힘 · 소아 코골이 10% · 무호흡 3%)'},
+   {e:'수면무호흡 정의',a:'무호흡 10초 이상 · 시간당 5번 이상 · 7시간 이상 수면에서 30회 이상 무호흡 · 폐쇄성 = 무호흡지수 5 이상, 호흡장애지수 10 이상'},
+   {e:'AHI',a:'mild 5 · moderate 15 · severe 30'},
+   {e:'유형',a:'폐쇄성 90% 이상 (기본 답)'},
+   {e:'수술 효과',a:'소아 90%↑ 호전 · 성인 50% 안 좋아짐'}]}],
+  traps:[['무호흡 없는데 «수면무호흡증후군»','상기도저항증후군 / 단순 코골이'],['기출 «각성» 15회 = AHI','AHI 아님 (상기도저항증후군 기준)'],['숫자 선지(5·10·30)가 틀렸다','정의 숫자 그대로 맞음'],['«혼합성 90%»','폐쇄성 90% 이상']]},
+
+ {id:'s2',no:'2',t:'① 수면 생리 · 진단 · 치료',
+  tree:[{root:'수면 생리 · 진단 · 치료',kids:[
+   {e:'한 줄',a:'PSG = 확진 + 중추성 vs 폐쇄성 · DISE = 어디를 수술할지 · 치료 = 수면위생 → CPAP → MAD → 수술'},
+   {e:'26 수면 생리',a:'1·2단계 수면은 충분, 3·4단계(깊은 잠) 부족 → 산소↓ → 심박↑ → 뇌가 계속 깨움 → 심장·뇌 부담(치매·뇌졸중·심부전) → 빨리 교정해야 정상 기능',p:1},
+   {e:'PSG',a:'수면다원검사 = 잠을 찍는 사진기 — 뇌파·안전도·턱/다리 근전도·호흡·흉복부 운동·체위·SpO₂·ECG → 확진 + 치료방침(중추성 vs 폐쇄성)',n:'26 · ★21·22·25P',p:1},
+   {e:'DISE',a:'PSG 확진·수술 결정 후 «어디를 수술할지» — midazolam으로 재우고 좁아지는 곳 녹화',n:'26 · ★23P',p:1},
+   {e:'치료 사다리',a:'수면위생 → CPAP(원인 무관 · 평생) → MAD → 수술(moderate↑ · 비수술 실패 · 심혈관)',n:'★22·25P'},
+   {e:'26 강의',a:'수면 배경 설명 새로 작성 (진단·치료는 작년과 같음)',p:1}]}],
+  boxes:[['같은 말','수면저호흡 vs 수면무호흡','≠ — 둘 다 무호흡/저호흡이 있어야'],['같은 말','코골이','단순 코골이'],['같은 말','기면병','narcolepsy (학습부 없음)']],
+  pairs:[['PSG','DISE','확진 + 중추성 vs 폐쇄성 ↔ 어디를 수술할지 (midazolam)','',1]]},
+
+ {id:'s3',no:'3',t:'② 코 해부 · 생리 — 칸 하나가 선지 하나',
+  tree:[{root:'코 해부 · 생리',kids:[
+   {e:'한 줄',a:'온도·습도 = 하비갑개 · 후각 = 상비갑개 · 비루관 = 하비도 · 가장 중요 = 중비도 · 비강 = 기도저항 50%'},
+   {e:'빗금 구조물',a:'ethmoid · maxillary · frontal · 접형동 옆 ICA',n:'★19'},
+   {e:'온도 · 습도 · 후각',a:'하비갑개 = 온도·습도(최대) · 상비갑개 = 후각'},
+   {e:'개구',a:'비루관 → 하비도 전방 1/3 (상악동 근치수술 시 비강상악동창 만드는 부위) ／ 상악·전두·전사골 → 중비도 (농성비루 확인 · meatus 중 가장 중요, 기본 답) · 구상돌기(uncinate process) = 중비도, 비내시경 수술 시 가장 먼저 제거'},
+   {e:'비저항 · 비판',a:'비강 = 전체 기도저항의 50% · 습도 90% 이상 · 비판 = 비중격 + 외측비연골 + 하비갑개 앞머리 = 가장 좁고 비저항 최대(비강 전반부) · CO₂↑ → 비저항↓ / 과호흡 CO₂↓ → 비저항↑(비점막 확장) · 누워도 ↑'},
+   {e:'비주기',a:'좌우 교대 · 총 비저항 일정 · 약 4시간 · 시상하부 자율신경중추 조절 · 성인 80% · 소아 = 짧고 규칙적 · 건강인은 대부분 못 느낌 · 구조 이상 → 교대성 비폐색'},
+   {e:'섬모 · 점액층',a:'1초 10~15회 · 온도↑ → 섬모↑ · 건조·온도차·점도↑ → ↓ · 일시적 운동장애 = 고농도 아드레날린·에페드린·코카인 / 스테로이드 = 수송능↑ · 외층 gel / 내층 sol'},
+   {e:'부비동',a:'전두동 = 출생 시 없음 · 전두함요를 거쳐 · 기압외상 최다 ／ 상악동 = 출생 시 있음 · 8~12세 비강과 높이 같고 이후 낮아짐 · Caldwell-Luc ／ 접형동 = 뇌하수체 종양수술 접근 · 위 = 시신경 · 옆 = 내경동맥 (ICA 조심 · 출혈로 expire) · 뒤 = 뇌하수체'},
+   {e:'비폐색 원인 «아닌 것»',a:'체중감소 = 목록에 없음 = 답 ／ 혈관수축제 장기 · 경구피임약 · 당뇨 · 갑상선저하 = 원인'},
+   {e:'26 내시경 경접형동 접근(TSA)',a:'비중격을 한쪽으로 밀어 콧구멍을 하나로 → sphenoid ant·post wall 열고 dura 열어 pituitary 종양 제거 → dura 닫고 post wall 재건 → ant wall 닫고 나머지 재건',n:'26P',p:1}]}],
+  traps:[['«중비갑개 = 온도·습도» (네 판)','하비갑개'],['«비루관 = 중비도»','하비도'],['«가장 중요 = 하비도»','중비도'],['비강 기도저항 «2/3»','50%'],['«CO₂↓ → 비저항↓»','과호흡 CO₂↓ → 비저항↑'],['비판 = 하비익연골·중비갑개','비중격 + 외측비연골 + 하비갑개 앞머리'],['소아 비주기 «길고 불규칙»','짧고 규칙적'],['점액층 표면층 sol','외층 gel / 내층 sol']],
+  boxes:[['같은 말','중비도','middle meatus'],['같은 말','하비도','inferior meatus'],['같은 말','비판','내비밸브 = nasal valve'],['같은 말','점액층 외층 / 내층','gel / sol'],['같은 말','내경동맥','ICA']],
+  pairs:[['하비갑개','상비갑개','온도·습도 ↔ 후각',''],['하비도','중비도','비루관 ↔ 상악·전두·전사골 (가장 중요)',''],['전두동','상악동','출생 시 없음 · 기압외상 최다 ↔ 출생 시 있음','']]},
+
+ {id:'s4',no:'4',t:'② 외비 구조 · 코피',
+  tree:[{root:'외비 구조',kids:[
+   {e:'한 줄',a:'외비 = 1/3 뼈 + 2/3 연골 · 코끝 모양 = lower lat.(떠 있음) · 피부 가장 얇음 = rhinion'},
+   {e:'뼈 · 연골',a:'외비 1/3만 뼈, 나머지 2/3 연골'},
+   {e:'연골',a:'lower lateral(greater alar) cartilage = 콧구멍·코끝 모양 결정, 떠 있음 · upper lat. = 정중에서 septal cartilage와 융합, 비중격이 지지'},
+   {e:'피부',a:'비전정 = 비모가 있는 피부 · 피부 얇음 = rhinion / nasion = 두꺼움'},
+   {e:'내비밸브 각도',a:'10~15°'}]},
+   {root:'코피 (6쪽 ⑦)',kids:[
+   {e:'한 줄',a:'코피 = 전방 90% Kiesselbach(전하방) · 젊은층 ／ 후방 = Woodruff · 고령 고혈압 · 지속 출혈 = 종양 의심'},
+   {e:'전방',a:'90% · Kiesselbach(전하방) · 젊은층 · 비중격만곡과도 연관'},
+   {e:'후방',a:'Woodruff · 고령 · 고혈압'},
+   {e:'지속 출혈',a:'종양 의심 — 상악동암 · 비인강혈관섬유종'},
+   {e:'혈관',a:'상순동맥 · 전사골동맥 · 접형구개동맥 · 대구개동맥'}]}],
+  traps:[['«후방출혈 90%»','전방 90%'],['«Kiesselbach 상방»','전하방']],
+  pairs:[['Kiesselbach','Woodruff','전방 90% · 젊은층 ↔ 후방 · 고령 고혈압','']]},
+
+ {id:'s5',no:'5',t:'③-1 급성 부비동염 — 진단',
+  tree:[{root:'급성 부비동염',kids:[
+   {e:'한 줄',a:'부비동염 = 감기 1주↑ + 노랗고 끈끈한 콧물 + 밤낮 기침(후비루) → 부비동 CT · 급성 4주 이내 / 만성 12주 이상'},
+   {e:'증상',a:'주증상 = 농성 비루 · 농성 후비루 · 비폐색 · 후각감퇴 ／ 부증상 = 두통 · 이통 · 치통 · myalgia · 지속되는 기침 · 열 · 통증이 심함, 고열, 몸살 동반'},
+   {e:'26 keypoint',a:'콧물 색깔 (노랗고 끈끈) · 밤낮 기침 (후비루)',p:1},
+   {e:'어느 부비동',a:'상악 = 협부·치통 · 전두 = 이마 · 사골 = 비근·안와(내안각) · 접형 = 뒤통수 · 압통·철조법 > 자각 통증'},
+   {e:'검사',a:'부비동 CT · 진단/검사 시 x-ray 먼저(Water\'s view · Caldwell · lateral) · 배양은 원칙이나 쉽지 않음 · 만성 = 균 배양'},
+   {e:'원인균',a:'S. pneumoniae(m.c) · H. influenzae · M. catarrhalis'},
+   {e:'만성 원인',a:'해부폐쇄(비중격·비갑개·아데노이드) · 알레르기(아토피) · 면역 · 섬모 — 중이염 = 결과'}]}],
+  traps:[['전두↔사골 바꾸기 · 상안와부 통증만 보고 전두동염','압통·철조법으로 (원본 답도 고쳐짐)'],['«소아 H.influenzae · 성인 S.pneumoniae»','S. pneumoniae(m.c)'],['COVID 팬데믹 중 알레르기 비염·부비동염 «꾸준히 증가»','✕']]},
+
+ {id:'s6',no:'6',t:'③-1 부비동염 치료 사다리',
+  tree:[{root:'부비동염 치료',kids:[
+   {e:'한 줄',a:'급성 세균성 = amoxicillin 충분히 + 점막수축·점액용해·국소 스테로이드·식염수 → 72시간 호전 없으면 교체 → 만성 2달↑ = 내시경 수술'},
+   {e:'치료 ①',a:'급성 세균성 → 항생제(amoxicillin) 2~3주(10~14일) + 좋아지고 1주 더 · mild 1st line = Amoxicillin, 안 들으면 Augmentin(amoxicillin/clavulanate) · cephalosporin ／ 과거 항생제 많이 쓴 환자(내성 의심) 혹은 moderately severe = 처음부터 highdose augmentin · 2-3세대 cephalosporin · bactrim · macrolide'},
+   {e:'치료 ②',a:'같이: 점막수축제(혈관수축제) · 점액용해제 · Topical steroid · saline irrigation(비강식염수세척) · 진통제'},
+   {e:'치료 ③',a:'항히스타민제 = 알레르기 동반(심할 때)만 — 기본 답에서 뺀다',n:'26 축농증에 가능한 안 씀(콧물이 끈끈해짐) · 25P',p:1},
+   {e:'치료 ④',a:'72시간 호전 없으면 교체 · 약 실패 → CT'},
+   {e:'치료 ⑤',a:'만성 → 항생제 4~8주 (많게는 6~8주) · 2달 넘게 약 ✕ → 내시경 수술'},
+   {e:'26 Type 2 CRS',a:'천식·아스피린 불내성·심한 비용·재발·호산구↑·후각소실·스테로이드 의존 → biologics(dupilumab = dupixent)',p:1},
+   {e:'26 치유율 · 목표',a:'신속하게 치료 → 치유율 80~90% · 목표 = 부비동 자연공 폐쇄 정상화 (막힌 구멍 뚫기가 가장 중요)',p:1},
+   {e:'implant',a:'implant 전 → 축농증 먼저 (항생제 1~3주) → implant · implant 후 약 실패 → 내시경 수술 → 그래도 안 되면 제거'}]}],
+  traps:[['알레르기 음성인데 항히스타민','항히스타민 쓰지 않음 (알레르기 동반 때만)'],['약 실패 후 «약 또 바꾸기»','CT'],['implant 먼저','축농증 먼저']]},
+
+ {id:'s7',no:'7',t:'③-1 안와 합병증 — Chandler 단계',
+  tree:[{root:'안와 합병증',kids:[
+   {e:'한 줄',a:'안검만 = 안와주위염 → 결막부종·돌출·안근마비·시력↓ = 봉와직염 → 골막하·안와농양 → 양안 + 발열 = 해면정맥동혈전'},
+   {e:'안와주위염',a:'안검만 (안검종창 = 정맥이 막혀서) · 돌출·안저 이상 없음 · 결막부종·안근마비·안구돌출·시력감퇴 모두 «없음» · 시력감퇴 없음 (가장 결정) · 합병증의 80%'},
+   {e:'봉와직염 → 농양',a:'결막부종 · 돌출 · 안근마비 · 시력↓ → 골막하농양 → 안와농양 · 일측에 국한'},
+   {e:'해면정맥동혈전',a:'양안 + 발열·오한 · CN 2·3·4·5·6'},
+   {e:'경로 · 기타',a:'사골동 > 상악동 > 전두동 · 골봉합소·혈관주행에 따른 골간극 통해 퍼짐 · 안와내 = 소아 · 사골동 / 두개내 = 전두동 (m.c 경막하) · 합병증은 빨리 CT 찍고 응급수술'}]}],
+  traps:[['농양에 요추천자','빨리 CT 찍고 응급수술']],
+  boxes:[['같은 말','점막수축제','혈관수축제'],['같은 말','국소 스테로이드','topical steroid'],['같은 말','해면정맥동혈전','cavernous sinus thrombophlebitis'],['같은 말','골막하농양','subperiosteal abscess']],
+  pairs:[['안와주위염','봉와직염','안검만 · 시력감퇴 없음 ↔ 결막부종 · 돌출 · 안근마비 · 시력↓',''],['안와내 합병증','두개내 합병증','소아 · 사골동 ↔ 전두동 (m.c 경막하)','']]},
+
+ {id:'s8',no:'8',t:'③-2 진균성 부비동염 (★15王)',
+  tree:[{root:'진균성 부비동염',n:'★15王',kids:[
+   {e:'한 줄',a:'invasive냐 아니냐 — 진균구 = 내시경 수술 · AFS = 수술 + 전신 스테로이드(+biologics) · 침습형 = 광범위 절제 + 항진균제'},
+   {e:'진균구 (fungal ball)',kids:[
+     {e:'단서',a:'당뇨 + 일측 + CT 석회화 (하얗게) · 가장 흔함 · 상악동 · 비침습 · 재발 드묾 · CT 사진 보고 진단/치료'},
+     {e:'치료',a:'부비동 내시경 수술 (반드시 · 조직검사 하기 전에!!)'}]},
+   {e:'알레르기성 (AFS)',kids:[
+     {e:'단서',a:'땅콩잼 점액 (allergic mucin) + 비용 75% + 천식 65% + 재발 · CLC = 호산구 · 비침습 · CT 가장자리 까만 경계 + 가운데만 뿌연 비균질 음영'},
+     {e:'치료',a:'내시경 수술 + 수술 후 전신 스테로이드 · 올해부터 biologics (높은 재발율로 인해 바뀜)',n:'26 ＋ AFS 치료 = 수술 + biologics(전신 steroid → 올해 바뀜)',p:1}]},
+   {e:'만성 침습형',kids:[
+     {e:'단서',a:'골미란 · 서서히 진행 · 점막 이하로 조직 침투 · 조직검사 균사(+) · MRI 도움됨'},
+     {e:'치료',a:'광범위 절제(내시경적) + 항진균제'}]},
+   {e:'급성 전격형 (mucor)',kids:[
+     {e:'단서',a:'까만 점막 · 급속 · 당뇨 · 이식 · 면역저하 환자 다수 · 치사율 50~80% · 2~3일'},
+     {e:'치료',a:'의심되면 지체 없이 응급 광범위 절제 + amphotericin B (신독성 주의)'}]},
+   {e:'일측성 3원인',a:'진균 · 치성 · 종양'}]}],
+  traps:[['진균구 «기본 치료 = 항생제» (다섯 판)','부비동 내시경 수술'],['진균구에 항진균제·지속관찰·전신 스테로이드','✕ — 내시경 수술'],['사진이 다르면 진균구 아님','사진이 달라도 당뇨+일측 → 진균구'],['AFS 수술 후 항진균제·광범위 절제','수술 + 전신 스테로이드(+biologics)'],['AFS CLC = 호중구','호산구'],['AFS «점막 이하 침투»','비침습 (침투 = 만성 침습형)']],
+  boxes:[['같은 말','진균구','fungal ball'],['같은 말','AFS','알레르기성 진균성'],['같은 말','mucormycosis','급성 전격형'],['같은 말','allergic mucin','알레르기성 점액'],['같은 말','근복적(근본적)','기본적']],
+  pairs:[['진균구 CT','AFS CT','석회화 = 하얗게 ↔ 가장자리 까맣고 가운데 뿌연 비균질 음영',''],['만성 침습형','급성 전격형','서서히 · 골미란 ↔ 까만 점막 · 2~3일 · amphotericin B','']]},
+
+ {id:'s9',no:'9',t:'③-2 낭종 · 종양',
+  tree:[{root:'낭종 · 종양',kids:[
+   {e:'한 줄',a:'수술력 + 볼 = POCC · 40~50대 여 콧볼 옆 = 비순낭 · 안구 미는 낭 = 점액낭종(조대술) · 10대 남 코피 = 혈관섬유종(조직검사 ✕)'},
+   {e:'상악동 수술 10~20년 뒤 볼이 부음',a:'술후성 협부낭종(POCC) (기본 답) — 점막 제거·mucociliary transport 소실 → 남은 점막 분비물 저류 → 10~20년 후 협부 cyst · 함치성낭 = 미맹출 치아 · 치성 = 치과 2~3일 뒤 부음'},
+   {e:'40~50대 여성 콧볼 옆 부종',a:'비순낭 → 낭 전적출(입안 접근)'},
+   {e:'안구를 미는 부비동 낭종',a:'점액낭종 → 내시경 조대술 · 전두 > 사골 > 접형 > 상악 · 일측 · 안과검사 도움'},
+   {e:'우연히 발견된 뼈 밀도',a:'골종 → 무증상 = 경과관찰 / 증상 있으면 수술로 제거 · 전두 > 사골 > 상악 · 진단 xray 먼저'},
+   {e:'10대 남 + 코막힘 + 코피',a:'혈관섬유종 → 혈관조영술 → 색전술 후 2~3일 내 수술 · 혈관종 = 혈관조영술'},
+   {e:'안와 안 조영증강 종괴',a:'고형 종괴(낭성 고립성 섬유종) → 수술적 제거 / 낭(점액낭종) → 조대술 — 같은 선지 묶음, 사진이 가른다'}]}],
+  traps:[['수술력 없는 45세 여 → POCC','POCC 아님 (수술력 필요)'],['점액낭종 «항생제로 충분»','내시경 조대술'],['무증상 골종에 수술','경과관찰'],['혈관섬유종 술전 «조직검사»','✕ (대출혈) — 혈관조영술 → 색전술'],['안와 종괴에 «방사선»','수술 (원본 ③ 지움)']],
+  boxes:[['같은 말','POCC','술후성 협부낭종'],['같은 말','nasolabial cyst','비순낭'],['같은 말','mucocele','점액낭종'],['같은 말','osteoma','골종'],['같은 말','angiofibroma','혈관섬유종'],['같은 말','조대술','marsupialization']]},
+
+ {id:'s10',no:'10',t:'④ 비성형술',
+  tree:[{root:'비성형술',kids:[
+   {e:'한 줄',a:'박리면 = 뼈 골막 아래 · 연골 연골막 위 ／ flaring = LAR · hooding = vestibular skin excision ／ dynamic = alar batten · static = spreader'},
+   {e:'박리면',a:'뼈(rhinion) → 골막 아래 · 연골 → 깊은지방층 아래 = 연골막 위 · 얕은지방층·SMAS·깊은지방층 = 신경·혈관 층'},
+   {e:'콧볼',a:'alar base flaring(내안각 거리 + 2mm↑) → LAR(lateral alar reduction, 기본 답) · thick → side wall excision · hooding(콧볼이 아래로 늘어져 덮이는 현상) → vestibular skin excision(아주 심한 경우 콧볼을 추가로 줄임) · bunching suture = 콧볼을 모아 묶는 봉합, 피부긴장 완화 → 흉터 최소화 · fig 8 · 3-0 nylon / 4-0 PDS · 반드시 big needle'},
+   {e:'비밸브 검사',a:'어느 밸브 → modified cottle(면봉) · 유무 → cottle test (뺨 당기기)'},
+   {e:'비밸브 교정',a:'INV dynamic → alar batten graft (빨려 들어가는 것 지지) · static → spreader graft · flaring suture'},
+   {e:'코 모양 · 각도',a:'들린 코 → SEG(septal extension graft) · 비전두각 135° · 비순각 90–95° (남 90–105 · 여 95–110) · 80–90 매부리 · 100↑ 들창 · 수평 1/3 · 수직 1/5 · 콧등 폭 8–10mm'}]}],
+  traps:[['rhinion에 «연골막 위»','골막 아래 (뼈 부위)'],['처짐 없는 flaring에 vestibular','LAR'],['bunching «작은 바늘»','반드시 big needle'],['dynamic에 spreader','alar batten graft'],['«이상적이 아닌 것»: 비전두각 145° · 비순각 80–90°','이상 = 비전두각 135° · 비순각 90–95°']],
+  pairs:[['dynamic','static','alar batten graft ↔ spreader graft',''],['flaring','hooding','LAR ↔ vestibular skin excision',''],['modified cottle','cottle test','어느 밸브 ↔ 유무','']]},
+
+ {id:'s11',no:'11',t:'④ 비중격 · 비골골절',
+  tree:[{root:'비중격 · 비골골절',kids:[
+   {e:'한 줄',a:'비중격만곡 = 전비경검사로 충분 · 성형은 만 17세 이후 ／ 비골골절 = 소아 1주 · 성인 2주 이내 정복 · 실패 m/c = 비중격 골절 미정복'},
+   {e:'비중격만곡',a:'전비경검사로 충분 · 반대쪽 하비갑개 대상성 비대 · Kiesselbach 출혈 · 전사골신경증후군(만곡된 부위가 비강측벽 누르면서 주위 지각신경 압박) · 비중격성형 만 17세 이후(여 10 · 남 13) · L-strut 1~1.5cm 남김'},
+   {e:'교정 뒤 혈종',a:'즉시 배액 · 패킹 → 늦으면 농양 → 안장코(안비)'},
+   {e:'비골골절 정복',a:'부기 경미 → 조기 정복 · 소아 1주 · 성인 2주 이내 · Boies = 편측 함몰(안쪽으로 눌린) · Asch = 탈구된 비중격 정복 · 정복 실패 가장 흔한 원인 = 비중격 골절을 제대로 정복 못함'}]}],
+  traps:[['비중격성형 «10세»','만 17세 이후']],
+  boxes:[['같은 말','rhinion','뼈·연골 경계(피부 가장 얇음)'],['같은 말','골막','periosteum'],['같은 말','연골막','perichondrium'],['같은 말','alar hooding','alar hanging(처짐)'],['같은 말','비순각','nasolabial angle'],['같은 말','비전두각','nasofrontal angle']],
+  pairs:[['Boies','Asch','편측 함몰 ↔ 탈구된 비중격 정복','']]}
+]},
+{key:"gk-25-09",no:"26-12",prof:"도남용",short:"구강·인두",title:"구강 및 인두질환",sub:"감각12 · 도남용P (26 복귀) · 26-12번 학습부 (작년 25-09번 오정현P) · 한장정리 v2 1쪽 · 회색 «오정현P» = 오정현 교수님 출제분 (예고만에 포함)",warn:'',S:[
+ {id:'s1',no:'1',t:'혀 · 인두 신경 — CN Ⅴ · Ⅶ · Ⅸ · Ⅹ · Ⅻ (★25P)',
+  tree:[{root:'혀 · 인두 신경',n:'★25P',kids:[
+   {e:'혀 앞 · 뒤 경계',a:'앞 2/3 가동부 · 뒤 1/3 부동부 · 경계 = 성곽유두 역V 8~12개'},
+   {e:'운동',a:'Ⅻ 설하 (단 하나!)'},
+   {e:'앞 2/3',a:'미각 Ⅶ chorda tympani · 감각 Ⅴ lingual'},
+   {e:'뒤 1/3',a:'Ⅸ 감각 + 미각'},
+   {e:'후두개',a:'Ⅹ 상후두지'},
+   {e:'어디 → 어느 신경',kids:[
+     {e:'감각 · 운동',a:'감각 4줄 Ⅴ · Ⅶ · Ⅸ · Ⅹ · 운동은 Ⅻ(hypoglossal) 하나'},
+     {e:'인두 층',a:'비인두 Ⅴ 상악지 · 구인두(편도) Ⅸ · 하인두 Ⅹ'},
+     {e:'후두개 지각 담당',a:'미주신경 상후두지',n:'선지: glossopharyngeal n. · 설신경 · 미주신경 상후두지'}]},
+   {e:'수술 · 연관통',kids:[
+     {e:'편도절제술',a:'뒤 1/3 미각 소실 Ⅸ · 혀 마비 Ⅻ',n:'편도절제술 합병증, 지각'},
+     {e:'귀 수술',a:'앞 2/3 미각 저하 chorda tympani(Ⅶ)'},
+     {e:'혀뿌리 · 구개편도 암 + 귀 통증',a:'Ⅸ 연관통'},
+     {e:'이하선 수술',a:'안면신경 피막은 주행과 평행 절개',n:'★25P · 안면신경이 이하선을 얕은엽 · 깊은엽으로'},
+     {e:'안면신경 분지',a:'5개 — 측두 · 협골 · 협 · 하악 · 경'},
+     {e:'편도 공급 혈관',a:'5개',n:'★25P'},
+     {e:'악하선',a:'submandibular triangle (이복근 삼각: 악하선 · carotid a.)'}]}]}],
+  traps:[['설신경(Ⅴ) = 설인신경(Ⅸ)','설신경(Ⅴ) ≠ 설인신경(Ⅸ)'],['순서 뒤집힌 조합(설인-안면)','순서까지 맞는 조합만'],['설하신경 «지각»','설하신경 = 운동(Ⅻ)'],['«미각»만 보고 Ⅶ','«후방»이면 Ⅸ'],['편도암 이통 = 미주신경','Ⅸ 연관통 (미주신경이 선지에 끼어듦)'],['번호로 고르기','«설하» 이름으로 (판마다 ④·⑤)']],
+  pairs:[['혀 앞 2/3','혀 뒤 1/3','미각 Ⅶ chorda tympani · 감각 Ⅴ lingual ↔ Ⅸ 감각 + 미각','',1],['설신경','설인신경','Ⅴ ↔ Ⅸ','',1],['편도절제술 미각 소실','귀 수술 미각 저하','뒤 1/3 Ⅸ ↔ 앞 2/3 chorda tympani(Ⅶ)','',1],['혀 감각','혀 운동','Ⅴ · Ⅶ · Ⅸ · Ⅹ ↔ Ⅻ 하나','',1]]},
+
+ {id:'s2',no:'2',t:'칸디다 — moniliasis',
+  tree:[{root:'칸디다',kids:[
+   {e:'모양',a:'밀면 벗겨지는 흰 위막'},
+   {e:'배경',a:'항암 · 당뇨 (면역저하)'},
+   {e:'치료',a:'nystatin'}]}]},
+
+ {id:'s3',no:'3',t:'아프타 구내염 — aphthous stomatitis (궤양)',
+  tree:[{root:'아프타 구내염',kids:[
+   {e:'한 줄',a:'아프타 = 아픈 궤양 반복 · 원인불명 → 스테로이드 · 항생제 ✕'},
+   {e:'증상',kids:[
+     {e:'minor',a:'85% · 3mm~1cm(≤10mm) · 7~10일 · 흉터 ✕'},
+     {e:'major',a:'>1cm · 최대 6주 · 흉터'},
+     {e:'herpetiform',a:'<2mm · 10~100개 · HSV 무관'},
+     {e:'오정현',a:'small vesicle or papule, ulceration, pain · 재발 흔함',n:'오정현P 출제',y:1}]},
+   {e:'진단',kids:[
+     {e:'원인',a:'항생제 ✕, 원인불명 (추정 VitD)',n:'오정현P',y:1},
+     {e:'경과',a:'재발 흔함, 만성이면 조직검사',n:'오정현P',y:1}]},
+   {e:'치료 ①',a:'스테로이드',n:'오정현P: 통증 시 스테로이드 (효과 좋음)',y:1}]}],
+  traps:[['«비타민 결핍이 대부분»','원인불명 (추정 VitD)'],['«재발 거의 없다»','재발 흔함'],['«12mm면 흉터 ✕»','>1cm = major → 흉터'],['«세균 2차 감염 → 항생제»','항생제 ✕ · 스테로이드']],
+  pairs:[['minor aphthous','major aphthous','≤10mm · 흉터 ✕ ↔ >1cm · 흉터','']]},
+
+ {id:'s4',no:'4',t:'베체트 — Behcet',
+  tree:[{root:'베체트',kids:[
+   {e:'진단',a:'궤양 반복 + 눈 · 생식기 동반 2가지 이상'}]}],
+  traps:[['궤양 반복만으로 베체트','눈 · 생식기 동반 2가지 이상이어야']],
+  pairs:[['아프타 구내염','베체트','궤양 반복만 ↔ + 눈 · 생식기 동반 2가지 이상','']]},
+
+ {id:'s5',no:'5',t:'전암 병변 (★25P)',
+  tree:[{root:'전암 병변',n:'★25P',kids:[
+   {e:'악성 1위',a:'적색반 (붉은 벨벳 판)'},
+   {e:'그 외',a:'백반증(흰 판) · 편평태선(Lichen planus · 레이스 흰 줄)'},
+   {e:'erosive 편평태선',a:'반드시 조직검사'},
+   {e:'물집',a:'천포창 = 전암 ✕'}]}],
+  traps:[['전암 1위 = 백반','전암 1위는 적색반']],
+  pairs:[['적색반','백반증','악성 1위 ↔ 그 외','',1]]},
+
+ {id:'s6',no:'6',t:'설암 · 구강암 — SCC (종괴)',
+  tree:[{root:'설암 · 구강암',kids:[
+   {e:'한 줄',a:'설암 = 측방 중간 1/3 65% · SCC ~80% · 남:여 2:1 · 50~60대 · 초기 무통 → 통증 궤양'},
+   {e:'증상',kids:[
+     {e:'호발 위치',a:'혀 측방 중간 1/3 65%'},
+     {e:'나이 · 성별',a:'50~60대 · 남:여 2:1'},
+     {e:'경과',a:'초기 무통 → 나중 통증 궤양 (증상 없는 mass, 통증 심한 궤양)'},
+     {e:'입술',a:'아랫입술 · 자외선'}]},
+   {e:'진단',kids:[
+     {e:'조직형',a:'SCC 약 80%'},
+     {e:'구강저',a:'림프 전이 흔함'}]},
+   {e:'치료 ①',a:'절제 안전역 1.5cm'},
+   {e:'치료 ②',a:'구강저 → Commando op.'}]}],
+  traps:[['«여자에서 많다»','남:여 2:1']]},
+
+ {id:'s7',no:'7',t:'Ludwig angina — 구강저 봉와직염 (응급)',
+  tree:[{root:'Ludwig angina',kids:[
+   {e:'한 줄',a:'Ludwig = 치아에서 시작(치성 80%) + 턱밑 널빤지 + 고열 38도↑ · 개구장애 → 기도 확보'},
+   {e:'증상',kids:[
+     {e:'전신 · 개구',a:'고열 38도 이상 · trismus(개구장애)'},
+     {e:'국소',a:'구강저 · 잇몸 · 혀 부종 · 경결'},
+     {e:'그 외',a:'숨참 · 청소년에 많음 · 설하 · 악하 공간 염증이 주위로 파급'}]},
+   {e:'진단',kids:[
+     {e:'원인',a:'치성(dental) 80% · 외상 · 구강 감염 · 편도염 · 편도주위염'},
+     {e:'균',a:'Streptococcus(비치성) + 혐기성(치성) 혼합감염'}]},
+   {e:'치료 ①',a:'기도 확보 (tracheostomy)',n:'★23P'}]}],
+  traps:[['«서서히 진행»','빠르게 파급되는 응급'],['«부인두강»','설하 · 악하 공간 (구강저)'],['개구장애만 보고 PTA','시작이 치아면 Ludwig']],
+  pairs:[['Ludwig angina','PTA','시작이 치아(치성 80%) ↔ 급성 편도염 합병증 (치성은 가끔)',''],['Streptococcus','혐기성','비치성 ↔ 치성','']]},
+
+ {id:'s8',no:'8',t:'편도주위농양 — PTA · Quinsy (★22·23·25P)',
+  tree:[{root:'편도주위농양',n:'★22·23·25P',kids:[
+   {e:'한 줄',a:'PTA = 편도염 중 한쪽 편도 부풂 + 구개수 반대편 편위 + hot potato · trismus'},
+   {e:'증상',kids:[
+     {e:'오정현',a:'+ 인후통',n:'오정현P',y:1},
+     {e:'증상',a:'high fever · pain · trismus(입을 못 연다) · 연하곤란 · hot potato'},
+     {e:'호발',a:'young adult 호발 · 소아 드묾 · 급성 편도염 합병증 m/c'}]},
+   {e:'진단',kids:[
+     {e:'원인균',a:'용혈성 연쇄상구균 · 혐기성 등 다균성 · 치성은 가끔'},
+     {e:'위치',a:'편도피막 & 인두수축근 사이 농양'}]},
+   {e:'치료 ①',a:'항생제'},
+   {e:'치료 ②',a:'I&D'},
+   {e:'치료 ③',a:'abscess tonsillectomy (재발 방지) — 즉시는 아님'}]}],
+  traps:[['구개수 «동측» 편위','구개수 반대편 편위'],['«치과적 원인 가장 많다»','치성은 가끔 · 용혈성 연쇄상구균 등 다균성'],['«즉시 abscess tonsillectomy» · «혐기성 원인균»','둘 다 흠 — 원본 답 «혐기성» (학습부 p.27↔p.76 충돌)']],
+  pairs:[['부은 편도 쪽','구개수 방향','한쪽 편도 부풂 ↔ 반대편 편위','',1]]},
+
+ {id:'s9',no:'9',t:'전염성 단핵구증 — IM · EBV',
+  tree:[{root:'전염성 단핵구증',kids:[
+   {e:'소견',a:'양쪽 편도 + 비장 · 간 종대 + EBV + 인후통'},
+   {e:'검사',a:'복부초음파'},
+   {e:'호흡곤란',a:'steroid'},
+   {e:'회복',a:'2~4주'},
+   {e:'오정현',a:'해열제 및 대증요법, 악성 림프종 의심 시 편도 조직검사',n:'오정현P',y:1}]}],
+  traps:[['ampicillin 투여','ampicillin 금지 = 틀린 조치 (오정현P: 바이러스이기도 하고 ampicillin은 피부 발진)']]},
+
+ {id:'s10',no:'10',t:'급성 편도염 · 절제술',
+  tree:[{root:'급성 편도염 · 절제술',kids:[
+   {e:'소견',a:'노란 점 + 턱각 림프절'},
+   {e:'원인 → 치료',a:'용혈성 연쇄상구균 → 항생제'},
+   {e:'합병증 m/c',a:'PTA'},
+   {e:'절제 적응',a:'반복 3~4회/년'},
+   {e:'절제술 합병증',a:'출혈 m/c 7~10일째 · 기도폐쇄 · 폐부종 · VPI(연구개인두부전) · 미각 Ⅸ'},
+   {e:'«연하장애» 원인',a:'편도염 · 하인두암 · 연구개마비 · PTA',n:'아데노이드 비대(인두편도비대)는 호흡장애 칸'}]}],
+  pairs:[['전염성 단핵구증','급성 편도염','EBV · 양쪽 편도 + 비장 · 간 종대 (ampicillin 금지) ↔ 용혈성 연쇄상구균 · 노란 점 → 항생제','']]},
+
+ {id:'s11',no:'11',t:'비인두암 — NPC (★22P)',
+  tree:[{root:'비인두암',n:'★22P',kids:[
+   {e:'한 줄',a:'비인두암 = 일측 이충만감(SOM) + 비폐색 + 목 결절 · EBV → 내시경하 생검'},
+   {e:'증상',kids:[
+     {e:'가장 흔한 증상',a:'상경부 림프절 80~90%'},
+     {e:'Ear',a:'SOM · otalgia · tinnitus · 귀 답답함',n:'오정현P: 삼출성 중이염 m.c',y:1},
+     {e:'오정현',a:'Trotter\'s triad; 난청, 삼차신경통, 양쪽 구개 불균형 — NPC에서 드묾',n:'오정현P',y:1}]},
+   {e:'진단 ①',a:'원인 EBV → 혈청 IgA-VCA · IgG-EA · 동양 · 남:여 3:1'},
+   {e:'진단 ②',a:'비인두 내시경하 생검',n:'오정현P: 비인두의 내시경하 생검 필요',y:1},
+   {e:'진단 ③',a:'petrosphenoidal → 5·6번 · 이하선 후부 → 9~12번 경정맥공 · Horner'},
+   {e:'치료 ①',a:'RT — WHO 2·3형 잘 반응 · 1형(각화형) 효과 적음'},
+   {e:'치료 ②',a:'5년 생존 30~50%'}]}],
+  traps:[['중이염만 치료','중이염만 치료하다 놓친다 → 비인두 생검'],['«7-12번»','이하선 후부 → 9~12번 (petrosphenoidal → 5·6번)'],['«림프절 전이 흔치 않다»','상경부 림프절 80~90% — 가장 흔한 증상'],['«bacteria»','EBV'],['«RT 가장 좋은 것 WHO 1형»','WHO 2·3형 잘 반응 («2형»만 = 반쪽)']],
+  pairs:[['petrosphenoidal 침범','이하선 후부 침범','5·6번 ↔ 9~12번 경정맥공 · Horner','',1],['WHO 1형(각화형)','WHO 2·3형','RT 효과 적음 ↔ 잘 반응','',1]]},
+
+ {id:'s12',no:'12',t:'성인 목 종괴 — 80 · 80',
+  tree:[{root:'성인 목 종괴',kids:[
+   {e:'비율',a:'80% 악성 → 그중 80% 전이'},
+   {e:'검사 ①',a:'원발 먼저 (인후두 내시경)'},
+   {e:'검사 ②',a:'CT'},
+   {e:'검사 ③',a:'FNAB'},
+   {e:'검사 ④',a:'open biopsy (FNAB 3번↑ 실패 뒤 마지막)'}]}],
+  traps:[['«세침흡인으로 우선 확인»','원발 먼저 (인후두 내시경)']]},
+
+ {id:'s13',no:'13',t:'혈관섬유종 — 비인두',
+  tree:[{root:'혈관섬유종',kids:[
+   {e:'환자 · 증상',a:'12~16세 남 · 반복 코피'},
+   {e:'진단',a:'비인두 혈관섬유종'},
+   {e:'금기',a:'biopsy 금기'},
+   {e:'치료',a:'색전 후 절제'}]}],
+  pairs:[['비인두암','비인두 혈관섬유종','내시경하 생검 필요 ↔ biopsy 금기 (색전 후 절제)','']]},
+
+ {id:'s14',no:'14',t:'감별 메모 (내 메모) · 같은 말',
+  tree:[{root:'감별 메모',n:'내 메모',kids:[
+   {e:'세기관지염',a:'하기도'},
+   {e:'급성 후두염',a:'쉰목소리'},
+   {e:'구강암',a:'증상 없는 mass · 통증 심한 궤양'},
+   {e:'급성 인두염',a:'열 · 통증 · 연하곤란'},
+   {e:'수족구',a:'손 · 발 · 엉덩이 수포'},
+   {e:'adenoid vegetation',a:'인두편도비대'}]}],
+  boxes:[['같은 말','설인(Ⅸ) vs 설신경','다름 — 설인(Ⅸ) ≠ 설신경(Ⅴ)'],['같은 말','lingual nerve 단독','Ⅴ 가지'],['같은 말','CN 11','부신경 (목록 밖)'],['같은 말','구개편도','구인두'],['같은 말','moniliasis','칸디다'],['같은 말','Aphtous / Bechet','aphthous / Behcet'],['같은 말','Quinsy','PTA'],['같은 말','trismus','개구장애'],['같은 말','acute sialadenitis','급성 침샘염'],['같은 말','SOM','삼출성 중이염'],['같은 말','추체접형','petrosphenoidal'],['같은 말','Ebstein / Epstein Barr','EBV'],['같은 말','각화형','WHO 1형']]}
+]},
+{key:"gk-25-25",no:"26-14",prof:"최훈",short:"피부부속기·치료",title:"피부부속기 질환 · 피부 질환의 치료",sub:"감각14 · 최훈P · 26-14번 학습부 (작년 25-25번) · 시안4 재구성 2쪽 · ✎ = 내 타이핑 메모",warn:'',S:[
+ {id:'s1',no:'1',t:'여드름 — acne',
+  tree:[{root:'여드름',kids:[
+   {e:'한 줄',a:'면포 = 미용 치료 ／ 농포·결절 = 염증성 → 적극 치료 → BPO(1차) → TCN 계열 → isotretinoin(가장 강력) ／ 전격여드름 = 전신 스테로이드'},
+   {e:'증상 · 특징',kids:[
+     {e:'면포 / 구진·농포·결절',a:'면포 = 비염증성 ／ 구진·농포·결절 = 염증성',n:'✎ #양볼 구진·농포·결절 = 보통 여드름'},
+     {e:'음식',a:'GI 높은 음식 연관 ○'},
+     {e:'성인기',a:'성인기 여드름 12~14% · late onset >25세 · 성인기 호르몬 대부분 정상'}]},
+   {e:'진단 · 병인',kids:[
+     {e:'병인 문장',a:'과각화 + 피지 증가 + C. acnes + 염증 → ○'},
+     {e:'✎ 주 원인균',a:'Cutibacterium acnes (= Propionibacterium acnes)',n:'✎ 올해 안 낸다, 중요하긴 함'}]},
+   {e:'치료 사다리',kids:[
+     {e:'면포',a:'미용 치료'},
+     {e:'염증성',a:'농포·결절 = 염증성 → 적극 치료',n:'✎ 색소침착이나 흉터가 남아서'},
+     {e:'1차 국소',a:'BPO 2.5~10% · 내성 ✕ · salicylic 0.5~2% OTC',n:'✎ = 국소 벤조일과산화물 (benzoyl peroxide) : 항생제 아님 (1차 치료) · ✎ 스티바a 과거 인기 - 6개월 이상 써야함 · ✎ 요즘 아젤리아 다수 사용'},
+     {e:'경구',a:'TCN 계열(doxycycline) — 장기 사용 중 악화하면 옆 칸(그람음성모낭염)'},
+     {e:'최강',a:'isotretinoin = 가장 강력한 약 (주관식도 같은 답) · 피지↓ · C. acnes↓ · 항염 · 각화 정상화 · 0.5~1mg/kg/day · 6개월 이상',n:'✎ 우울증 증가하니 조심'},
+     {e:'전격',a:'전격여드름 = 전신 스테로이드'}]}]}],
+  traps:[['병인에 피지 «감소» · S. aureus','피지 증가 · C. acnes'],['면포와 구진 = 염증성','면포 = 비염증성'],['BPO는 내성 때문에 장기 사용 피함','BPO 내성 ✕'],['전격여드름에 스테로이드 제한','전신 스테로이드'],['가장 강력한 약 tetracycline','isotretinoin'],['낮은 GI가 관련','GI 높은 음식']],
+  boxes:[['같은 말','Cutibacterium','Propionibacterium'],['같은 말','doxycycline','TCN 계열']]},
+
+ {id:'s2',no:'2',t:'그람음성모낭염 — Gram-negative folliculitis',
+  tree:[{root:'그람음성모낭염',kids:[
+   {e:'한 줄',a:'장기 TCN 중 악화 → isotretinoin 1차 → 대안 3세대 세파 · quinolone ／ minocycline · cephalexin ✕'},
+   {e:'증상 · 특징',a:'장기 TCN 중 악화 + 그람음성균'},
+   {e:'사진 열쇠',a:'코 주변에서 번짐 · 턱·입 주위 다발 · 얕은 농포 · 홍반성 구진'},
+   {e:'병인',a:'Enterobacter · Klebsiella · E. coli → 구진농포 ／ Proteus → 결절',n:'✎ Enterobacter aerogenes'},
+   {e:'1차',a:'isotretinoin — 기본 답'},
+   {e:'대안',a:'3세대 세파 · quinolone',n:'✎ 혹은 dapsone'},
+   {e:'휴약',a:'TCN → iso 넘어갈 때 7일(1주)',n:'★21·22P · ✎ 같이 먹으면 뇌압 상승하니까'},
+   {e:'✎ 손발바닥 다한증 검사 방법',a:'iodine-starch test (나찬호)',n:'✎ 내 메모'}]}],
+  traps:[['minocycline','TCN 계열이라 ✕'],['cephalexin','1세대 세파라 ✕']]},
+
+ {id:'s3',no:'3',t:'주사 — rosacea (★21P)',
+  tree:[{root:'주사',n:'★21P',kids:[
+   {e:'한 줄',a:'얼굴 중앙 홍반·홍조 + 면포 없음 → 국소 ivermectin 1% · azelaic · metronidazole → TCN 3~6개월 → PDL·KTP ／ IPL → 비류 CO2'},
+   {e:'증상 · 특징',kids:[
+     {e:'정의',a:'얼굴 중앙 홍반·홍조 + 면포 없음',n:'✎ = 주사'},
+     {e:'사진 열쇠',a:'양 볼 지속 홍반 · 대칭 · 눈 주위 비어 있음 · 염증성 구진·농포'},
+     {e:'악화인자',a:'자외선 = 가장 흔한 악화인자',n:'✎ sun exposure, stress, hot weather'},
+     {e:'비류',a:'남성',n:'✎ 딸기코종 rhinophyma 남성 호발'},
+     {e:'유병률',a:'한국 2.5% · 스웨덴 10%'}]},
+   {e:'진단 · 병인',kids:[
+     {e:'모낭충',a:'정상 ≈2마리 · >10/cm² = 모낭충증 → ivermectin'},
+     {e:'감별 미끼',a:'스테로이드 반동은 입주위피부염 쪽 · pimecrolimus = TCI (입주위 · 아토피)',n:'✎ Benzoyl peroxide, tretinoin, 알코올베이스 항생제에 의해 입 주변 피부염 악화'}]},
+   {e:'치료 사다리',kids:[
+     {e:'국소',a:'ivermectin 1% (기본 답) · azelaic 15% · metronidazole · sulfacetamide',n:'✎ 주사 염증성 구진·농포 FDA 약 = azelaic acid · ivermectin · metronidazole · sodium sulfacetamide · ✎ Topical antibiotics - Erythromycin and clindamycin'},
+     {e:'경구',a:'TCN 계열 보통 3~6개월',n:'✎ 주로 3-6개월 · ✎ Off-label(허가외 사용) : tetracycline, doxycycline, minocycline, and oral isotretinoin'},
+     {e:'레이저',a:'홍반·모세혈관확장 → PDL · KTP',n:'✎ Pulsed dye and potassium titanyl phosphate (KTP)'},
+     {e:'홍조',a:'IPL · β-blocker',n:'✎ Intense pulsed light'},
+     {e:'비류',a:'CO2 레이저'}]}]}],
+  traps:[['자외선은 영향 없다','가장 흔한 악화인자'],['비류는 여성','남성'],['TCN 1년','3~6개월'],['isotretinoin 금기','off-label 사용']],
+  boxes:[['같은 말','ozenoxacin','국소 항생제']]},
+
+ {id:'s4',no:'4',t:'화농한선염 — hidradenitis suppurativa (HS) (★21·22·23P)',
+  tree:[{root:'화농한선염',n:'★21·22·23P',kids:[
+   {e:'한 줄',a:'접히는 부위 결절·농양·흉터(통증) → 금연·체중조절 → TCN 계열 → clindamycin + rifampin → adalimumab(TNF-α) → 수술(모든 Hurley)'},
+   {e:'증상 · 특징',kids:[
+     {e:'정의',a:'접히는 부위 결절·농양·흉터 + 종기로 오진',n:'✎ hidradenitis suppurativa — 잘 낫지 않는다'},
+     {e:'사진 열쇠',a:'겨드랑이 · 통증성 홍반 결절·농양 · 선상 흉터성 변화 · 얼굴 아님 = 여드름 반대 부위(acne inversa)'},
+     {e:'성비 · 지연',a:'여 3.3:1(한국은 남) · 진단 지연 7~12년',n:'✎ 여성에 많지만(3.3:1, 우리나라는 남자) 90%는 아니고, 소양감이 아니라 통증'},
+     {e:'위험인자',a:'흡연 · 비만'}]},
+   {e:'Hurley 단계',kids:[
+     {e:'I',a:'농양'},
+     {e:'II',a:'흉터 · 굴 분리'},
+     {e:'III',a:'연결된 굴'}]},
+   {e:'치료 사다리',kids:[
+     {e:'생활',a:'금연 · 체중조절 · 꽉 끼는 옷 · 면도 회피'},
+     {e:'1차',a:'TCN 계열(doxycycline) ± 1% clindamycin lotion',n:'✎ 1차: tetracycline, minocycline · ✎ 테트라사이클린 계열이 중요하다 단독보다는 병행'},
+     {e:'2차',a:'clindamycin + rifampin 병합'},
+     {e:'3차',a:'adalimumab (TNF-α) · secukinumab = IL-17',n:'✎ 생물학적 제제: adalimumab — 단클론항체 차단제'},
+     {e:'수술',a:'모든 Hurley 단계에서 고려 · 재발 — I&D ~100% · wide excision 20~30%'},
+     {e:'기타',a:'병변내 스테로이드 사용함',n:'✎ 스피노락톤? 100ml만(교수왈: 확인 필요)'}]}]}],
+  traps:[['Hurley 3에서만 수술','모든 Hurley 단계'],['adalimumab = IL-17','TNF-α'],['90% 여성 · 소양감','통증이 맞음 (여 3.3:1)'],['병합요법 부적절','clindamycin + rifampin 병합'],['I&D 재발 낮음','I&D ~100%'],['omalizumab(항IgE) → HS','HS에 쓰지 않음 (3차 = adalimumab)']],
+  pairs:[['adalimumab','secukinumab','TNF-α ↔ IL-17',''],['I&D','wide excision','재발 ~100% ↔ 20~30%','']]},
+
+ {id:'s5',no:'5',t:'먹는 약 — isotretinoin · acitretin · alitretinoin',
+  tree:[{root:'레티노이드 먹는 약',kids:[
+   {e:'isotretinoin',kids:[
+     {e:'쓰임',a:'여드름 최강 · 그람음성모낭염 1차 · 주사 off-label'},
+     {e:'용량',a:'0.5~1mg/kg/day · 6개월 이상'},
+     {e:'피임',a:'복용 전 1달 ~ 중단 후 1달',n:'★21·22P · ✎ teratogenecity: 기형 유발성'},
+     {e:'+TCN',a:'양성 두개내압↑',n:'✎ 병용금지!!'},
+     {e:'휴약',a:'TCN→iso 7일 · iso→TCN 한 달'},
+     {e:'지질',a:'TG 600 감량 · 800 중단',n:'✎ TG·콜레스테롤 상승은 중단하면 회복(TG 800 이상이면 중지) · ✎ 우울증 증가하니 조심'}]},
+   {e:'acitretin',kids:[
+     {e:'쓰임',a:'농포성 건선 = acitretin'},
+     {e:'피임',a:'중단 후 2~3년',n:'✎ 가임기여성 ㄴㄴ 3년 이상 피임해야해서'}]},
+   {e:'alitretinoin',kids:[
+     {e:'쓰임 · 피임',a:'손 습진 · 피임 1달 (iso와 같음)',n:'✎ Alitretinoin : 손 습진에 사용'},
+     {e:'수용체',a:'RXR·RAR 둘 다(pan-agonist)',n:'✎ RAR: Retinoic Acid Receptor (레티노산 수용체) · RXR: Retinoid X Receptor (레티노이드 X 수용체)'}]}]}],
+  traps:[['isotretinoin 피임은 중단 후 1주','1달'],['지질 상승 비가역','중단하면 회복'],['isotretinoin 주사에 금기','off-label'],['건선에 전신 스테로이드','농포성 건선 = acitretin'],['alitretinoin RXR만','RXR·RAR 둘 다']],
+  pairs:[['isotretinoin 피임','acitretin 피임','중단 후 1달 ↔ 중단 후 2~3년',''],['TCN → iso 휴약','iso → TCN 휴약','7일 ↔ 한 달','']]},
+
+ {id:'s6',no:'6',t:'먹는 약 — TCN 계열 · 전신 항생제 · 항진균제',
+  tree:[{root:'항생제 · 항진균제',kids:[
+   {e:'TCN 계열',kids:[
+     {e:'쓰임',a:'여드름 경구 · 주사 3~6개월 · HS 1차'},
+     {e:'금기',a:'9세(국내 12세) 미만 · 임신 · 신부전 ✕',n:'✎ Renal disease(uremia ↑) (except in doxycycline, minocycline)'}]},
+   {e:'전신 항생제',kids:[
+     {e:'쓰임',a:'그람음성모낭염 대안 · HS 2차'},
+     {e:'dicloxacillin',a:'dicloxacillin + 1세대 세파 (Dicloxacillin = 페니실린 내성균)'},
+     {e:'그람음성모낭염 대안',a:'3세대 세파 · quinolone (· dapsone)'},
+     {e:'HS 2차',a:'clindamycin + rifampin'}]},
+   {e:'항진균제 (손발톱)',kids:[
+     {e:'주의',a:'itra + statin 주의',n:'✎ 손발톱 · ✎ Itraconazole : broadspectrum. Statin사용, 심부전, HIV 환자에게 사용시 반드시 조심'},
+     {e:'✎ fluconazole',a:'예전 약 · 치료율 낮음 — 지금은 itraconazole/terbinafine',n:'✎ 내 메모'}]}]}],
+  traps:[['가장 강력한 약 tetracycline','isotretinoin'],['주사 TCN 1년','3~6개월'],['그람음성모낭염에 minocycline','✕ (isotretinoin)'],['그람음성모낭염에 cephalexin (1세대)','3세대 세파 · quinolone'],['fluconazole이 손발톱 TOC','itraconazole/terbinafine']]},
+
+ {id:'s7',no:'7',t:'바르는 약 — BPO · 국소 레티노이드 · 국소 스테로이드 · TCI',
+  tree:[{root:'바르는 약',kids:[
+   {e:'BPO · salicylic',a:'여드름 국소 1차 · BPO 2.5~10% · salicylic 0.5~2% OTC · BPO 내성 ✕ · 항생제 아님'},
+   {e:'국소 레티노이드 (tretinoin)',n:'★17·18·19·20P',kids:[
+     {e:'부작용 m/c',a:'국소 피부자극 = retinoid dermatitis — 기본 답',n:'✎ (홍반·벗겨짐·건조·화끈거림) · ★17·18·19·20P'},
+     {e:'바르는 때',a:'tretinoin 저녁 1회',n:'✎ tretinoin은 photo-labile → 저녁(밤) 1회 · ✎ 「아침에는 발라봤자 빛에 의해 잘 분해되므로(photo-labile), 저녁이나 밤에 바르는게 좋다」'}]},
+   {e:'국소 스테로이드',kids:[
+     {e:'강도',a:'7군 = 혈관수축으로 나눔 · Class 1 최강',n:'✎ 가장 강한게 class1 국소 도포제'},
+     {e:'투과 · 독성',a:'손발바닥 투과율 낮음 · 소아 전신독성'},
+     {e:'FTU',a:'1 FTU 0.5g = 손바닥 2개'},
+     {e:'제형',a:'로션 = 삼출 · 털 · 접힘 · 넓은 부위'},
+     {e:'반동',a:'스테로이드 반동 = 입주위피부염 쪽 (주사 문제의 미끼)'},
+     {e:'✎ 국소 부작용',a:'피부위축(m/c), 모세혈관확장, 자색반, 멍, 궤양, 팽창선(튼살)',n:'✎ 내 메모'}]},
+   {e:'TCI (pimecrolimus)',kids:[
+     {e:'쓰임',a:'입주위 · 아토피'},
+     {e:'암 위험',a:'TCI 암 위험 = 근거 부족',n:'✎ TCI의 피부암·림프종 위험은 «이론적·근거 부족» — 스테로이드를 대체할 수 있는 물질로, 효과가 좋고 부작용이 적어서 꾸준히 사용 가능'}]}]}],
+  traps:[['BPO는 내성 때문에 장기 사용 피함','BPO 내성 ✕'],['레티노이드 부작용 = 위축·모세혈관확장','그건 스테로이드 부작용 — retinoid dermatitis'],['tretinoin 아침·저녁 2회','저녁 1회'],['국소도포제는 전신 독성 없다','소아 전신독성'],['면역억제효과로 7군','혈관수축으로 7군'],['TCI 1년 이상 금지','꾸준히 사용 가능 (암 위험 근거 부족)']],
+  pairs:[['레티노이드 부작용','스테로이드 부작용','retinoid dermatitis(국소 자극) ↔ 위축 · 모세혈관확장','']]},
+
+ {id:'s8',no:'8',t:'주사 국소약 · 병변내 주사 (TA)',
+  tree:[{root:'주사 · 병변내 주사',kids:[
+   {e:'주사 국소약',a:'주사 염증성 구진·농포 FDA 약 — ivermectin 1% (모낭충 >10/cm²) · azelaic 15% · metronidazole · sodium sulfacetamide · 홍조 = β-blocker'},
+   {e:'병변내 주사 (TA) 적응',a:'○ 여드름 · 원형탈모 · 켈로이드 · LSC · HS',n:'✎ granuloma annulare(환상육아종), lichen simplex chronicus(만성 단순태선), discoid lupus erythematosus(원판상 홍반루푸스), lichen planus(편평태선)'},
+   {e:'TA 농도',a:'염증 2~10mg/ml · 켈로이드 25~40mg/ml'},
+   {e:'적응증 아님',a:'✕ 바이러스성 사마귀 = 적응증 아님 (답)',n:'✎ bleomycin 병변내 주사'}]}],
+  traps:[['사마귀에 병변내 스테로이드','bleomycin']]},
+
+ {id:'s9',no:'9',t:'냉동수술 (★19·20·21P)',
+  tree:[{root:'냉동수술',n:'★19·20·21P',kids:[
+   {e:'물질',a:'액체질소 −196℃ — 기본 답'},
+   {e:'온도',a:'완전 파괴 −50℃ 이하 · 악성 −50~−60℃'},
+   {e:'시간',a:'해동 = 냉동의 2~3배',n:'✎ 냉동시간이 짧을수록, 해동시간이 길수록 세포손상 심해짐(=효과 더 좋다)'},
+   {e:'가장자리',a:'가장자리 포함 — 양성 2~3mm · 악성 3~5mm'},
+   {e:'마취',a:'마취 불필요',n:'✎ 소아·악성만 국소마취'},
+   {e:'침습 흑색종',a:'수술',n:'✎ 비멜라닌세포성 피부암, 침습 흑색종 : 수술을 해야 함!'},
+   {e:'이름',a:'냉동수술 = cryosurgery(파괴) ≠ 냉동치료 = cryotherapy(염증 유발)'}]}],
+  traps:[['해동기가 냉동기보다 짧아야 · 냉동기가 더 길어야','해동 = 냉동의 2~3배'],['가장자리를 넘지 않게','가장자리 포함'],['국소마취 필수','마취 불필요'],['침습 흑색종 적합','수술'],['2019 사진판 답 = ②','번호로 외우지 말 것']],
+  pairs:[['cryosurgery','cryotherapy','파괴 ↔ 염증 유발','']]},
+
+ {id:'s10',no:'10',t:'레이저 — 발색단 × 파장 × 쓰임 (★20·21P)',
+  tree:[{root:'레이저',kids:[
+   {e:'oxyHb',a:'585 · 595 PDL · 532 · long pulse 1064(Nd:YAG) → 혈관 — 주사 홍반·모세혈관확장 · 색소엔 ✕ (답)',n:'★20·21P'},
+   {e:'melanin',a:'Q-switched 532 · 694(ruby) · 755(alexandrite) · 1064(Nd:YAG) → 색소(기미·오타) · 1064는 색소 + 혈관'},
+   {e:'water',a:'2940(Er:YAG) · 10600(CO2) → 박피 · 깎기(점·흉터) · 비류'},
+   {e:'둘 다',a:'IPL → 색소에 씀 · 주사 홍조'},
+   {e:'(질환 짝)',a:'308 excimer → 저색소(백반)'},
+   {e:'부작용(레이저 공통)',a:'지속 홍반 · 과·저색소 · 비대흉터',n:'✎ ① 지속 홍반(persistent erythema) ② 과색소침착·저색소침착 ③ 비대흉터'},
+   {e:'13_3 주관식',a:'«레이저 치료의 부작용 세가지» — 학습부 표기: 올해에는 배우지 않은 내용'},
+   {e:'✎ 메모',a:'pulse dye laser · (ND:YAG) · (ND:YAG) | ruby · intense pulsed light · #나찬호 · 레이저 표 알아두는 게 도움이 될 수도~',n:'✎ 내 메모'}]}],
+  traps:[['색소 레이저 «아닌 것»에 IPL','IPL은 색소에 씀'],['melanin–595','oxyHb–595 (PDL)'],['oxyHb–10600','water–10600 (CO2)']],
+  boxes:[['같은 말','pumped pulsed dye','PDL'],['같은 말','Q switched','Qswitched'],['같은 말','Oxyhemoglobin','OxyHb']]},
+
+ {id:'s11',no:'11',t:'생물학적 제제 · 전신 치료 일반',
+  tree:[{root:'생물학적 제제 · 전신',kids:[
+   {e:'HS 3차',a:'adalimumab = TNF-α 차단제 (≠ IL-17)'},
+   {e:'그 외',a:'secukinumab = IL-17 · omalizumab = 항IgE (HS ✕)'},
+   {e:'전신 치료 고려',a:'병변 BSA 20~25%↑'},
+   {e:'Stevens-Johnson',a:'SJS-TEN',n:'✎ SJS-TEN - NSAIDs가 가장 많은 원인, 피부 벗겨짐, 드문 증상이고 환자의 특이체질인 경우 많다'},
+   {e:'✎ 광선치료',a:'안전하고 좋으나 귀찮아서...',n:'✎ 내 메모'}]}],
+  traps:[['adalimumab = IL-17','TNF-α']]}
+]},
+{key:"gk-25-10",no:"26-16",prof:"고재웅",short:"백내장",title:"백내장",sub:"감각16 · 고재웅P · 26-16번 학습부 (작년 25-10번 1~4쪽) · 한 장",warn:'',S:[
+ {id:'s1',no:'1',t:'원인 · 발생기전 — 발문 조건 → 답',
+  tree:[{root:'백내장 원인',kids:[
+   {e:'한 줄',a:'노인성 80~90%(60세↑) + 젊은·한쪽 눈 = 외상성 + 선천 = rubella · 다운(유전) — 고혈압 ✕'},
+   {e:'조건 없는 «가장 흔한 원인»',a:'노인성 80~90%(기본 답 Senile) · 60세 이후 — 초로 40~50 · 소아 <40 · 수정체 단백질 변성이 주된 기전 · 노화로 수정체섬유 단백의 분자량·구성성분이 변해 투명성을 잃음'},
+   {e:'«젊은 연령층 · 한쪽 눈»',a:'외상성'},
+   {e:'선천성 질환',a:'rubella — 양안 백내장 + varicella, syphilis, CMV · 범주 m/c → 다운(유전) · 가족력 유전 중요'},
+   {e:'발생기전',a:'단백질 구조 변화·산화·응집 (기본 답 ①)'},
+   {e:'일으키지 «않는» 질병',a:'고혈압 ／ 원인 = 만성의 심한 각막염 · 홍채섬모체염(포도막염) · 녹내장 · 망막박리 · 외상성 · 당뇨 · 아토피'},
+   {e:'당뇨',a:'백내장 확률 약 5배(«비슷한 빈도» ✕) · 당뇨 백내장 비율 13% · 녹내장 치료 약물/수술도 백내장 유발 가능'}]}],
+  traps:[['가장 흔한 원인 «40세»','노인성 · 60세 이후'],['젊은 연령층 · 한쪽 눈 = «염증성»','외상성'],['선천성 질환 = 스테로이드 안약','저울질 — rubella'],['«고혈압 + 이온 유입»','단백질 구조 변화·산화·응집'],['고혈압이 원인','고혈압은 원인 목록에 없다'],['당뇨 «비슷한 빈도»','약 5배']]},
+
+ {id:'s2',no:'2',t:'선천 백내장',
+  tree:[{root:'선천 백내장',kids:[
+   {e:'한 줄',a:'선천 백내장 = 유전·대사 m/c + 백색동공 · RAPD + 대부분 정지성 → 2세↓ 무수정체 · 이차 IOL'},
+   {e:'원인',a:'rare · ① 유전·대사(m/c) 다운·마르판·갈락토스혈증 ② 감염(엄마) 풍진·수두·매독·CMV ③ 독성 스테로이드 ④ 외상 분만 손상'},
+   {e:'검사',a:'심하지 않으면 진단 지연 · 심하면 백색동공 + 사시 · RAPD(구심동공운동장애) 확인 가능'},
+   {e:'경과 · 수술',a:'혈관 보이면 수술 ✕ · 대부분 정지성 · 2세 이하 무수정체 → 이차 IOL · 다른 선천 안질환·약시 동반 → 예후 나쁨 · 한쪽 빨리(안진 방지) > 다른 쪽(약시 방지)'}]}],
+  traps:[['선천 백내장 «빨리 진행»','대부분 정지성'],['«외상이 주된 기전»','유전'],['풍진 «단안»','양안 가능'],['HSV = 선천 감염','HSV는 선천 감염 목록에 없다'],['«동반질환» = 스테로이드 안약','병인 목록엔 있지만 «동반질환»을 물으면 rubella']]},
+
+ {id:'s3',no:'3',t:'백내장 이름 — 원인 짝',
+  tree:[{root:'이름 → 원인',kids:[
+   {e:'한 줄',a:'snowflake = 당뇨 · sunflower = 구리 · glass-blower = 적외선 · Vossius = 타박 · Morgagnian = 액화 + 침강'},
+   {e:'snowflake',a:'당뇨'},
+   {e:'sunflower',a:'구리'},
+   {e:'glass-blower',a:'적외선'},
+   {e:'Vossius ring',a:'타박·좌상 · 꽃 모양 혼탁'},
+   {e:'after-cataract',a:'낭외적출술 뒤 → YAG'},
+   {e:'과숙 · 팽대',a:'녹아 샘 → 과숙 → 융해 녹내장(phacolytic) · 부풂 → 팽창 → 팽대'},
+   {e:'Morgagnian',a:'액화 + 침강 — 과숙보다 더 진행해 피질 액화, 갈색 단단한 핵이 아래로 가라앉음'},
+   {e:'toxic cataract',a:'steroid'},
+   {e:'Marfan',a:'상방 수정체 아탈구 · arachnodactyly · elongated chest · enlarged heart'},
+   {e:'«후발백내장(posterior polar)» 표기',a:'짝은 맞음 · IOL 주종 = 후방'}]}],
+  traps:[['glass-blower = «자외선»','적외선'],['after-cataract → YAG «천공»','YAG (천공 ✕)'],['과숙–팽대 · 미숙–융해','과숙 → 융해 녹내장 · 팽창 → 팽대']],
+  pairs:[['sunflower','snowflake','구리 ↔ 당뇨',''],['phacolytic','phacomorphic','과숙 → 융해(녹아 샘) ↔ 팽창 → 팽대(부풂)','']]},
+
+ {id:'s4',no:'4',t:'증상 — 보기 하나씩 ○ / ✕',
+  tree:[{root:'백내장 증상',kids:[
+   {e:'한 줄',a:'시력감소 + 주맹(후낭하) + 단안복시 + 근시(핵경화) + 눈부심 — 통증·충혈·시야장애 ✕'},
+   {e:'밝은 곳에서 더 나쁨',a:'주맹 ○ — 후낭하 중심부(후극부) 혼탁 · 동공 부위 혼탁이 시력장애 더 큼'},
+   {e:'통증 · 충혈',a:'✕ 기본 답 — 통증 = 늘 ✕'},
+   {e:'복시',a:'«단안» ○ / «양안» ✕ — 단안 = 핵 내층 · 양안 = 사시'},
+   {e:'굴절',a:'«근시» ○(수정체성 근시) / «난시» ✕ — 근시 = 핵경화 → second sight'},
+   {e:'시력(감퇴) · 대비감도(감소) · 색각 · 눈부심',a:'○ 기본 답 · 시력장애 m/c'},
+   {e:'시야장애 · 비문증 · 각막혼탁',a:'✕ (수정체 혼탁이 맞음) — 녹내장 · 유리체 · 각막'},
+   {e:'부정형 조합 발문',a:'같은 보기, 발문만 뒤집힌 짝 → X인 보기만 모아 고르기'},
+   {e:'흔한 증상 4가지',a:'시력감소 · 주간맹 · 단안복시 · 눈부심 · 52세 밝은 곳 시력저하 + 한 눈 복시 → 백내장 · 세극등 현미경으로 정도 평가'}]}],
+  traps:[['수정체성 «난시»','근시'],['양안복시','단안복시'],['시야장애','녹내장 — 백내장 아님'],['비문증·충혈','백내장 아님']],
+  pairs:[['단안','양안','복시 ○ ↔ ✕(사시)',''],['근시','난시','수정체성 ○ ↔ ✕',''],['시력','시야','백내장 ↔ 녹내장','']],
+  boxes:[['한 글자','헷갈리는 짝 4개','단안↔양안 · 근시↔난시 · 시력↔시야 · 오답 표지 없으면 «전부»']]},
+
+ {id:'s5',no:'5',t:'치료 · 수술 원칙',
+  tree:[{root:'수술 원칙',kids:[
+   {e:'한 줄',a:'생활에 지장 줄 때 수술 + 초음파유화술 + IOL 한번에(후방)'},
+   {e:'수술 시점',a:'초기 수술이 원칙 아님 — 혼탁이 진행해 직업·일상생활에 지장을 줄 만큼 시력이 나빠졌을 때'},
+   {e:'노인성 약물',a:'약물은 진행만 더디게, 근본 치료는 수술'},
+   {e:'수술 불필요',a:'동공 확대 상태에서 망막혈관이 잘 보이면'},
+   {e:'상황 → 맞는 문장',kids:[
+     {e:'후발 백내장',a:'ND-YAG 레이저(기본 답) · 주맹 · 50%(젊은 사람 ≈100%)'},
+     {e:'수정체성(이차성) 녹내장',a:'즉시 수술 — phacolytic(용해성) · phacomorphic(팽대성)'},
+     {e:'선천성',a:'수술 원칙'},
+     {e:'수술 전후 약',a:'스테로이드 · NSAID 사용 가능'},
+     {e:'수술 방법 · IOL',a:'초음파유화술(최근 펨토세컨 레이저도 함께) · 낭내/낭외 적출술 · IOL은 수술 중 한번에(따로 ✕) · 후방 IOL 주종',n:'P曰 펨토세컨 = 저울질 · «최근 = 초음파»가 답 아닌 판'},
+     {e:'염증 동반 · 수술 후',a:'치료 후 수술 — 결막염 치료 후 · 포도막염 가라앉힌 뒤(약 3개월 지연) · 수술 후 조절능력 유지 ✕'}]}]}],
+  traps:[['후발 백내장 = 약물 · 수술적 처치','ND-YAG 레이저'],['«안압 정상화되면 수술»(수정체성 녹내장)','즉시 수술 — 매번 ✕'],['선천성 = 약물 · YAG','수술 원칙 (주어 바꿔치기)'],['수술 전후 스테로이드·NSAID «금기»','사용 가능'],['수술 후 «조절능력 유지»','조절력 상실']]},
+
+ {id:'s6',no:'6',t:'초음파유화술 순서 6단계',
+  tree:[{root:'초음파유화술',kids:[
+   {e:'한 줄',a:'각막 → CCC → 핵 → 겉질 → IOL → 점탄물질 제거'}]}],
+  steps:[['1','투명각막 절개 — 절개창 3mm 이하(영상 2.8mm)'],['2','원형 전낭 절개(CCC) · 물을 쏴서 렌즈 분리'],['3','초음파로 핵 4등분(또는 2등분) = 핵 이등분 · 제거'],['4','조각난 겉질을 주입흡인장치(I/A)로 흡입'],['5','남은 겉질 흡입'],['6','인공 수정체 삽입 → 맨 끝 점탄물질 제거']],
+  traps:[['점탄물질 제거가 IOL 앞','IOL 뒤 맨 끝 · 선지 글자가 판마다 같다 — 보기 기호 다시 읽기']]},
+
+ {id:'s7',no:'7',t:'무수정체안 (노인 수정체 적출 후)',
+  tree:[{root:'무수정체안',kids:[
+   {e:'한 줄',a:'고도원시 → 볼록(+) 렌즈 + 청시증 + 수술성 난시'},
+   {e:'굴절 · 교정',a:'고도원시 → 교정 원칙 볼록(+) 렌즈'},
+   {e:'그 외',a:'청시증(노란 수정체가 빠져서) · 절개로 인한 수술성 난시 · 조절력 없음'}]}]},
+
+ {id:'s8',no:'8',t:'(타 범위) 안구 구조 · 같은 말',
+  tree:[{root:'안구 구조',kids:[
+   {e:'3막',a:'외막 각막·공막(투명) / 중막 포도막 / 내막 망막'},
+   {e:'섬모체',a:'섬모체 → 방수 · 섬모체근 → 조절(섬모소대를 당겨 수정체 변형) · 수정체 = 무색투명'}]}],
+  boxes:[['같은 말','노화','Senile = 노인성 변화'],['같은 말','한눈','단안 = 한쪽 눈'],['같은 말','유전','Genetic = 염색체이상(다운)'],['같은 말','주간맹','주맹'],['같은 말','한눈복시','단안복시'],['같은 말','일시적 근시','수정체성 근시'],['같은 말','시력감퇴','시력감소 = 시력장애'],['같은 말','원형전낭절개','CCC'],['같은 말','주입흡입장치','I/A = I&A'],['같은 말','수정체에 의한 이차성 녹내장','phacolytic/phacomorphic'],['같은 말','뒷방','후방 인공수정체'],['같은 말','수정체융해녹내장','phacolytic'],['같은 말','수정체팽대녹내장','phacomorphic'],['같은 말','Vossius 고리','보시우스 고리'],['같은 말','toxic cataract','스테로이드 백내장']]}
+]},
+{key:"gk-26-17",no:"26-17",prof:"최지윤",short:"비염·안면외상",title:"비강 질환 — 알레르기 / 비알레르기 비염 · 안면 외상",sub:"감각17 · 최지윤P · 26-17번 학습부 (작년 25-19번 2~4쪽) · 시안 A 1쪽 (원본에서 빨간 줄로 지운 칸은 제외)",warn:'',S:[
+ {id:'s1',no:'1',t:'알레르기 비염 — Skin · MAST 양성 (17 · 2~4쪽)',
+  tree:[{root:'알레르기 비염',kids:[
+   {e:'4대 증상',a:'재채기 · 콧물(수양성 비루) · 코막힘(후기) · 가려움',n:'✎ 4대 증상: 재채기, 콧물(수양성비루), 코막힘, 가려움'},
+   {e:'원인 m/c (한국)',a:'집먼지진드기 — 화분 = 계절성'},
+   {e:'유전',a:'부모 한쪽 50% · 양쪽 75% · 비염 중 알레르기 50%'},
+   {e:'✎ 시험',a:'동물 관련 알레르기 유발 물질 전후에 시험 자주 나온다 언급',n:'✎ 내 메모'},
+   {e:'검사',kids:[
+     {e:'피부반응검사(단자)',a:'비만세포에 결합한 IgE · 항히스타민 1~2주 끊어야 · 팽진 3mm · 3+ = 원인항원(교과서)'},
+     {e:'MAST',a:'혈액 IgE · 복용 중 가능'},
+     {e:'비세포검사',a:'코 분비물의 세포(호산구)',n:'✎'},
+     {e:'호산구양이온단백',a:'호산구활성지표',n:'✎'}]},
+   {e:'치료 원칙',a:'원인제거가 기본 · 주 치료제 = 항히스타민 + 국소 스테로이드',n:'✎'},
+   {e:'«즉각 효과 없어 중단»',a:'1주 쓰면 효과 — 교육 (기본 답)',n:'✎ 1주는 써야. 이틀 쓰고 끊었으면 약을 바꾸지 말고 교육.'},
+   {e:'✎ 그 외',a:'코안에 연고(위축성 비염), irrigation(상처 세척), 아주 심한 경우 수술까지 고려',n:'✎ 내 메모'},
+   {e:'약 → 듣는 증상',kids:[
+     {e:'항히스타민',a:'콧물·재채기·가려움 (코막힘 약함) · 주 치료제',n:'✎'},
+     {e:'국소 스테로이드',a:'전부 — 특히 코막힘 · 1주 · 전신 부작용 없음 · 기본 답 · 항히스타민 실패 시 · 비알레르기성 비염 1차',n:'✎ 전반적인 증상에 효과적 · 전신 부작용 없고 소아도 가능'},
+     {e:'항콜린',a:'콧물(수양성 비루)만',n:'✎ 혈관성 비염'},
+     {e:'혈관수축제(항울혈제)',a:'코막힘',n:'✎ 항울혈제(decongestant) · 비강 점막 수축제: 경구용, 코 스프레이 ; 코 많이 막히면 사용'},
+     {e:'비만세포안정제',a:'거의 안 씀 · 하루 5~6회 분무 («1회» ✕)'},
+     {e:'항류코트리엔',a:'거의 안 씀 · 1차 ✕',n:'✎ 항류코트리엔제: 경구용, 거의 안 쓰임'}]}]}],
+  traps:[['«한국 m/c = 화분»','집먼지진드기'],['«MAST는 복용 중 불가»','복용 중 가능'],['«결합한 IgE»에 MAST','피부반응검사 (25검안 정정)'],['항울혈제 → 수양성 비루','코막힘'],['항콜린 → 코막힘','콧물만'],['국소 스테로이드 «당일 효과»','1주'],['국소 스테로이드 «전신 대사 영향»','전신 부작용 없음'],['이틀 중단에 LTRA 추가','교육']],
+  pairs:[['피부반응검사','MAST','비만세포에 결합한 IgE · 항히스타민 1~2주 끊어야 ↔ 혈액 IgE · 복용 중 가능',''],['항콜린','혈관수축제','콧물만 ↔ 코막힘','']]},
+
+ {id:'s2',no:'2',t:'비알레르기 비염 — 분기노트',
+  tree:[{root:'비알레르기 비염',c:'Skin · MAST 음성?',kids:[
+   {e:'예',a:'비알레르기 비염 — 치료 항히스타민 ✕'},
+   {e:'아니오',a:'알레르기 비염 (앞 칸)'},
+   {e:'다음',c:'비즙 호산구 ≥5%?',kids:[
+     {e:'예',a:'호산구증다성 비염 — 비즙 호산구 ≥5% (기출 환자 30% = 기준 6배) · 비강 스테로이드 → 경구 = 심할 때'},
+     {e:'아니오',c:'찬 공기 · 음식 자극?',kids:[
+       {e:'예',a:'혈관운동성 · 미각 비염 — 찬 공기 · 음식 자극 → 콧물 · 국소 항콜린 3회/일 (미각 비염 = 식사 10분 전)'},
+       {e:'아니오',c:'증상이 콧물만?',kids:[
+         {e:'예 / 아니오',a:'콧물만 = 항콜린(기본 답) · 콧물+코막힘+재채기 → 국소 스테로이드'},
+         {e:'다음',c:'진드기 환경요법?',kids:[
+           {e:'예',a:'침구 60도 매주 (55~60℃, 교과서 60도) · 습도 30~45% 이하'},
+           {e:'다음',c:'임신 · 위축?',kids:[
+             {e:'예',a:'임신성 = 식염수 → topical steroid ／ 위축성 = 가피 제거 · 연고 · 수술'}]}]}]}]}]}]}],
+  boxes:[['숫자','총 IgE 100 IU','외부 성인 기준 상한선']],
+  traps:[['검사 음성에 «알레르기성 비염»','비알레르기 비염'],['비알레르기 비염에 항히스타민','항히스타민 쓰지 않음'],['호산구 진단 맞고 «경구»','처음엔 비강'],['혈관운동성 + «항콜린이 코막힘 개선»','콧물 — 정정 답 ①'],['콧물만인데 국소 스테로이드','항콜린'],['진드기: 따뜻하게 · 65% 이상 · 가습기 · 그늘','60도 · 습도 30~45% 이하'],['«60도 ✕(55도)»로 지운 옛 해설','60도 — 정정 답 ①']]},
+
+ {id:'s3',no:'3',t:'안면 외상 — 가장 먼저? (17)',
+  tree:[{root:'안면 외상',kids:[
+   {e:'가장 먼저',a:'기도 확보 + 지혈 (기본 답 ABC)'},
+   {e:'치료 순서',a:'기도 → 출혈 → 순환 → 경추·뇌 → 안면부(마지막)',n:'✎ 안면 외상 — 기도 → 출혈 → 순환 → 경추·뇌 → 안면부(마지막). 골절 정복은 부기 빠진 뒤.'},
+   {e:'정복 시기',a:'성인 비골 정복 2주 (소아 3~7일) · 골절 정복은 부기 빠진 뒤'}]}],
+  traps:[['«Brain CT 먼저»','기도 확보 + 지혈'],['«봉합 먼저»','기도 → 출혈 → 순환'],['«하악 골절 즉시 정복»','부기 빠진 뒤']],
+  boxes:[['같은 말','항울혈제','decongestant = 혈관수축제'],['같은 말','항콜린제','anticholinergic'],['같은 말','비만세포안정제','mast cell stabilizer'],['같은 말','화분','꽃가루 = pollen'],['같은 말','혈관운동성','혈관성 비염'],['같은 말','비강 스테로이드','국소용 스테로이드'],['같은 말','분무형 혈관 수축제','국소 혈관수축제'],['같은 말','호산구증다성 비알레르기성 비염','호산구증다성 비염']]}
+]},
+{key:"gk-26-18",no:"26-18",prof:"김성택",short:"망막",title:"망막 질환",sub:"감각18 · 김성택P (26 복귀) · 26-18번 학습부 (작년 25-15번 유준영P) · 한 장 · 망막박리·급성 폐쇄각은 26-06에 합침",warn:'',S:[
+ {id:'s1',no:'1',t:'망막동맥폐쇄 — RAO',
+  tree:[{root:'망막동맥폐쇄',kids:[
+   {e:'한 줄',a:'자고 일어나니 갑자기 · 통증 없이 = 망막동맥폐쇄 → 앵두반점(cherry-red spot) + 망막혼탁 · 4시간 지나면 영구 손상'},
+   {e:'원인',a:'색전 · 혈전 · 동맥경화 → 협진 (5년 내 MI·stroke 사망 50%)'},
+   {e:'동맥 / 정맥',a:'동맥이 막히면 하얘지고(앵두반점 · 유백색 혼탁) · 정맥이 막히면 빨개진다(화염상 출혈)'},
+   {e:'소견',a:'앵두반점 + 망막혼탁(창백한 망막) · 가늘어진 망막동맥 · 화염상 출혈 없음 → 정맥폐쇄 아님'},
+   {e:'치료 ①',a:'응급 — 4시간 안'},
+   {e:'치료 ②',a:'원인(색전·혈전·동맥경화) 찾아 협진'}]}],
+  traps:[['정맥폐쇄의 특징 = 앵두반점·망막혼탁','동맥'],['사진의 빨간 점을 출혈로 읽음','앵두반점']],
+  pairs:[['망막동맥폐쇄','망막정맥폐쇄','하얘짐(앵두반점 · 유백색 혼탁) ↔ 빨개짐(화염상 출혈)','']]},
+
+ {id:'s2',no:'2',t:'망막정맥폐쇄 — CRVO · BRVO',
+  tree:[{root:'망막정맥폐쇄',kids:[
+   {e:'한 줄',a:'화염상 출혈 퍼짐 → 전 영역 = CRVO · 한 곳 = BRVO → 부종 = 항VEGF·스테로이드 주사 · 신생혈관 = 레이저'},
+   {e:'구분',a:'전 영역 = CRVO(중심망막정맥폐쇄) · 한 곳 = BRVO(분지망막정맥폐쇄)'},
+   {e:'소견',a:'화염상 출혈'},
+   {e:'치료 ①',a:'부종 → 항VEGF · 스테로이드 주사'},
+   {e:'치료 ②',a:'신생혈관 → 레이저'}]}],
+  traps:[['정맥폐쇄 = 협착·출혈·삼출물','고혈압 소견']],
+  pairs:[['CRVO','BRVO','전 영역 ↔ 한 곳','']]},
+
+ {id:'s3',no:'3',t:'고혈압 망막병증',
+  tree:[{root:'고혈압 망막병증',kids:[
+   {e:'한 줄',a:'혈압 200 이상 → 세동맥 협착 · 출혈 · 삼출물 · 유두부종 = 고혈압 망막병증'},
+   {e:'원인',a:'악성 고혈압 BP 200 → 망막 변화'},
+   {e:'소견',a:'동정맥 교차 현상 · 화염상 출혈 · 면화반'},
+   {e:'치료',a:'원본에 치료 내용 없음'}]}],
+  traps:[['고혈압망막병증 = 앵두반점','앵두반점은 동맥폐쇄 (2019 복원판, 복수정답)']]},
+
+ {id:'s4',no:'4',t:'당뇨망막병증 — DR',
+  tree:[{root:'당뇨망막병증',kids:[
+   {e:'한 줄',a:'신생혈관 없음 = 비증식 / 있음 = 증식 → 혈당 조절 = 진행 억제(호전 ✕) · 황반부종 = 유리체 내 주사'},
+   {e:'원인 · 증상',a:'유병기간이 길수록 빈도 증가 · 미세혈관 소실(주피세포 소실) · 기저막(내피) 비후 · 당뇨 황반부종 = 시력저하의 원인 · 임신 = 위험인자'},
+   {e:'비증식',a:'미세동맥류 · 출혈 · 경성삼출물 · 면화반'},
+   {e:'증식',a:'신생혈관'},
+   {e:'치료 ①',a:'혈당 조절 → 진행 억제'},
+   {e:'치료 ②',a:'황반부종 → 유리체 내 주사 (항VEGF) · 치료 시한 3개월'}]}],
+  traps:[['혈당 조절되면 호전','진행 억제']],
+  pairs:[['비증식','증식','신생혈관 없음 ↔ 있음','']]},
+
+ {id:'s5',no:'5',t:'노년성 황반변성 — AMD',
+  tree:[{root:'노년성 황반변성',kids:[
+   {e:'한 줄',a:'가운데만 안 보이나 + 고령 = 황반변성 · 습성 = 맥락막 신생혈관 · 실명 대부분 → anti-VEGF 1~2달마다 평생 · 건성 = 드루젠 → 영양제'},
+   {e:'습성(=삼출성 · wet)',a:'빈도 10~20% · 맥락막 신생혈관 · 실명 대부분 · 급격한 저하 (신생혈관 > 실명)'},
+   {e:'건성',a:'빈도 80~90% · 드루젠만 · 신생혈관 ✕ · 예후 좋음'},
+   {e:'감별',a:'주변부터 · 야맹증 · 젊음 → 망막색소변성(황반변성 아님) · 황반이 중요'},
+   {e:'기전',a:'대사작용의 결과: 망막색소상피와 시세포 대사 이상 → 드루젠 축적'},
+   {e:'위험인자',a:'위험인자 1위 나이(조절 불가) · 조절 가능 1위 = 흡연 · 60세 이상 가장 흔한 실명 원인 · 시력 0.1 → 주변 시야로 생활'},
+   {e:'소견',a:'색소상피변성 · 드루젠 · 맥락막 신생혈관형성 · 시신경유두 옆(황반)에 회백색 융기 + 출혈'},
+   {e:'치료 습성',a:'anti-VEGF 1~2달마다 평생 — 시력악화를 막는 유지 (당뇨황반부종·망막정맥폐쇄도 같은 주사)'},
+   {e:'치료 건성',a:'영양제 (루테인 · 지아잔틴 · 비타민 · 아연)'}]}],
+  traps:[['습성이 건성보다 흔하다 · 건성이 실명 대부분','건성 80~90% · 습성이 실명 대부분'],['건성은 신생혈관 생겨 시력↓ · 급격한 저하 = 건성','습성'],['1회 주사로 완치','평생 반복'],['오메가3 효과 · 술','✕']],
+  pairs:[['습성 AMD','건성 AMD','10~20% · 신생혈관 · 실명 대부분 → anti-VEGF ↔ 80~90% · 드루젠만 → 영양제',''],['황반변성','망막색소변성','가운데 · 고령 ↔ 주변부터 · 야맹증 · 젊음','']]},
+
+ {id:'s6',no:'6',t:'미숙아 망막병증 — ROP',
+  tree:[{root:'미숙아 망막병증',kids:[
+   {e:'한 줄',a:'고농도 산소 → 혈관 폐쇄 → 신생혈관 · 선별 1,500g 미만 / 32주 미만 → Stage III 이상 = 레이저·냉동술·주사'},
+   {e:'혈관 완성',a:'코쪽 8개월 · 귀쪽 10개월(40주) — 교수님 «40주 이내 완성»'},
+   {e:'기전',a:'고농도 산소 → 혈관 폐쇄 → 신생혈관 · 보육기 산소 제한 40% 이하'},
+   {e:'선별',a:'1,500g 미만 / 32주 미만 → 도상검안경 · 다시 증가 = 초극저체중 1,000g 미만'},
+   {e:'치료 ①',a:'Stage Ⅰ·Ⅱ → 관찰'},
+   {e:'치료 ②',a:'Stage Ⅲ 이상 (신생혈관) → 무혈관 망막에 레이저 광응고 (냉동술도 사용) 또는 주사치료(anti-VEGF)'}]}],
+  traps:[['태생기 4개월 이내 완성','40주'],['고농도 산소와 무관','고농도 산소 → 혈관 폐쇄'],['«냉동술» · «anti-VEGF» 낯설다고 ✕','맞는 문장']]},
+
+ {id:'s7',no:'7',t:'망막 질환 카테고리 · 치료 한눈 비교',
+  tree:[{root:'카테고리',kids:[
+   {e:'유전',a:'RP(망막색소상피변성) = 치료법 없는 유전질환 · 황반 주변부 > 중심'},
+   {e:'황반',a:'원공 · 앞막 · CSC · 황반변성 (황반질환 주된 병변 = 황반변성 · 망막앞막 · 황반원공 · 중심성 장액성 망막병증)'},
+   {e:'황반원공',a:'유리체절제술 + 가스'},
+   {e:'백내장',a:'수술'},
+   {e:'망막박리 · 급성 폐쇄각',a:'6번 정리(포도막·유리체·녹내장)에 합쳤음'}]}],
+  boxes:[['치료','망막동맥폐쇄','응급 4시간 · 원인 협진'],['치료','망막정맥폐쇄','신생혈관 → 레이저 · 부종 → 항VEGF·스테로이드'],['치료','당뇨망막병증','황반부종 → 유리체 내 주사 · 혈당 조절 = 진행 억제'],['치료','황반변성','습성 → anti-VEGF 1~2달 평생 · 건성 → 영양제'],['치료','미숙아 망막병증','Stage Ⅲ → 레이저(냉동술) · Stage Ⅰ·Ⅱ 관찰'],['치료','황반원공','유리체절제술 + 가스'],['치료','열공성 망막박리','열공만 → 레이저 · 박리 → 수술(공막돌륭/유리체절제) · PVD → 관찰'],['치료','RP','치료 없음'],['★','anti-VEGF 주사','황반변성 · 당뇨황반부종 · 정맥폐쇄 (+ 미숙아 망막병증)']]}
+]},
+];
+// 조망 데이터: 학습부 key → 흐름(E) · 감별 축(F, 일부만). 칩 = [질환, 가르는 단서, ★표시, 칸 id]
+const OV={
+'gk-25-03':{flow:[
+ {h:'피부 층 구조',c:[['두께·역할','표피 혈관 ✕','','s1'],['표피 세포 4종','각질형성 90% > 멜라닌 > 랑게르한스 > 머켈','★','s2'],['층·과립·기저막','lamellar = 과립층 지질 · 4주','★25P','s3']]},
+ {h:'진피 · 부속기',c:[['진피 섬유','베개 자국 = 탄력섬유','','s4'],['땀샘·피지샘','에크린 직접 · 아포크린 털집','','s5'],['손톱·털','3년 · 3주 · 3개월','','s6'],['감각 말단','Meissner · Pacini','','s7']]},
+ {h:'병변 읽기',c:[['병변 정의','팽진 12시간 · 5mm','★','s8'],['형태 → 질환','과녁 = EM · 반지 = 백선','★17·23P','s9'],['조직 소견','유사각화 = 건선','','s10']]},
+ {h:'검사 · 질환',c:[['피부과 검사','압시경 · Tzanck · 우드등 UVA','★25P','s11'],['옴','손가락 사이 · 밤 · 가족','','s12'],['전신 소양증','원인 7가지','','s13']]}]},
+'gk-26-06':{flow:[
+ {h:'기초',c:[['포도막·유리체 기초','유리체 2/3 · 4mL · 물 99%','','s1']]},
+ {h:'포도막염 — 위치로 가른다',c:[['포도막염 원인·위치','앞 B27 · 중간 눈더미 · 뒤 감염 · 전체 B51','★','s2'],['포도막염 검사·치료','감염 R/O → 스테로이드 · 기본 답 산동제','★','s3']]},
+ {h:'열공성 망막박리',c:[['망막박리 원인·증상','액화 → PVD → 열공 → 박리 · 무통성','','s4'],['망막박리 치료·수술','PVD 관찰 · 열공 레이저 · 박리 수술','','s5']]},
+ {h:'녹내장 ① 진단',c:[['녹내장 진단','안압 10~21 · 양안 차 ≥5','★','s6'],['녹내장 검사·시야','C/D ≥0.6 · 수직 · 코쪽계단','','s7']]},
+ {h:'녹내장 ② 종류 · 치료',c:[['녹내장 종류','안통·두통·구토 + 한쪽 고안압 = 급성 폐쇄각','','s8'],['녹내장 치료','2% 필로카르핀 축동 · 만성 PG 1st','','s9']]}],
+ axis:{q:'포도막염이 어디에 생겼나?',t:['앞','중간','뒤 (=감염성)','주변부 · 전체'],c:[['강직성척추염','HLA-B27 · 급성 홍채염 50~60% · 재발 잦지만 경함','s2'],['섬모체평면부','눈더미 snowbank','s2'],['톡소 · 개회충','유리체혼탁 · albendazole','s2'],['ARN · 베체트','HSV·VZV·CMV / HLA-B51 · 양안 · 앞방축농','s2']]}},
+'gk-26-18':{flow:[
+ {h:'혈관이 막힘',c:[['망막동맥폐쇄','갑자기 · 무통 · 앵두반점 · 4시간','','s1'],['망막정맥폐쇄','화염상 출혈 · 전 영역 = CRVO','','s2']]},
+ {h:'전신질환 망막',c:[['고혈압 망막병증','BP 200 · 교차 · 면화반','','s3'],['당뇨망막병증','신생혈관 유무 · 혈당 = 진행 억제','','s4']]},
+ {h:'황반',c:[['노년성 황반변성','습성 anti-VEGF 평생 · 건성 영양제','','s5']]},
+ {h:'미숙아',c:[['미숙아 망막병증','1,500g / 32주 · Stage Ⅲ → 레이저','','s6']]},
+ {h:'카테고리 · 치료 한눈',c:[['망막 카테고리','RP 치료 없음 · 황반원공 = 유리체절제술 + 가스','','s7']]}]},
+'gk-25-13':{flow:[
+ {h:'세균 — 피부 저항',c:[['피부 저항 인자','낮은 산성도 pH 5.5','','s1']]},
+ {h:'표피 수포 세균',c:[['농가진','노란 딱지 · 물집 Nikolsky(−)','','s2'],['4S','고열 + Nikolsky(+) · toxin','★25','s3']]},
+ {h:'깊은 감염',c:[['연조직염','경계 모호 → Cefazolin','','s4'],['녹농균 4종','괴저농창 · 녹색조갑 · 수영장','','s5']]},
+ {h:'바이러스',c:[['단순포진','HSV-1 삼차 · HSV-2 천골','','s6'],['수두','여러 단계 동시 · 성인 24h','★25','s7'],['대상포진','편측 띠 · 72h · PHN','','s8']]},
+ {h:'기타 메모',c:[['엔테로·사마귀 등','4쪽 메모','','s9']]}]},
+'gk-25-21':{flow:[
+ {h:'먼저 가른다: 말초 vs 중추',c:[['말초 vs 중추','구토 비례·보상 = 말초','','s1']]},
+ {h:'생리: VOR · canal',c:[['전정 생리','VOR 반대 · 10–15ms','','s2']]},
+ {h:'어지럼 질환 — 시간으로 가른다',c:[['BPPV','1분↓ · 체위 · 와우 ✕','','s3'],['메니에르','20분~12시간 반복 + 와우','','s4'],['전정신경염','24h↑ · 난청 ✕ · HIT(+)','','s5'],['소뇌경색','HIT 정상 · MRI','','s6'],['감별 단발성','돌발성 난청 · 미로염','','s7']]},
+ {h:'외이 질환 — 단서 하나',c:[['이개혈종','외상 · 삼각와','','s8'],['악성 외이도염','당뇨 · 녹농균 · 마비','','s9'],['급성 외이도염','수영 · 견인통','','s10'],['이진균증','가려움 · 검은/흰 덩어리','','s11'],['외이 치료 원칙','산성 · 약하게','','s12']]},
+ {h:'Ramsay-Hunt',c:[['Ramsay-Hunt','수포 + 이통 + 안면마비 · VZV','','s13']]}],
+ axis:{q:'현훈이 얼마나 가나?',t:['1분↓','20분~12시간 반복','24시간↑','24시간↑'],c:[['BPPV','체위 · 와우 ✕ · Dix-Hallpike → Epley','s3'],['메니에르','반복 · 저음역 SNHL · 이명 · 저염식','s4'],['전정신경염','난청 ✕ · HIT 교정성 단속운동 · 건측 향 안진','s5'],['소뇌경색','HIT 정상 · 방향 전환성 안진 · MRI','s6']]}},
+'gk-26-11':{flow:[
+ {h:'수면',c:[['코골이·수면무호흡','10초 · 5회 · AHI 5/15/30','','s1'],['수면 진단·치료','PSG 확진 → CPAP · DISE','★21·22·25P','s2']]},
+ {h:'코 구조',c:[['코 해부·생리','하비갑개 온습도 · 중비도 가장 중요','★19','s3'],['외비·코피','Kiesselbach 전방 90%','','s4']]},
+ {h:'부비동염',c:[['급성 부비동염','감기 1주↑ + 노란 콧물 + 밤낮 기침','','s5'],['치료 사다리','amoxicillin → 72h → CT','','s6'],['안와 합병증','안검만 = 안와주위염 · 양안 = 해면정맥동','','s7']]},
+ {h:'일측 병변',c:[['진균성 부비동염','당뇨 + 일측 + 석회화 = 진균구','★15王','s8'],['낭종·종양','10대 남 코피 = 혈관섬유종','','s9']]},
+ {h:'수술 · 외상',c:[['비성형술','flaring = LAR · dynamic = batten','','s10'],['비중격·비골골절','성인 2주 · 소아 1주','','s11']]}],
+ axis:{q:'진균이 침습하나? (비침습 → 급속 침습)',t:['비침습','비침습','서서히 침습','2~3일 급속'],c:[['진균구','당뇨 + 일측 + CT 석회화 → 내시경 수술','s8'],['AFS','땅콩잼 점액 · 호산구 → 수술 + 전신 스테로이드(+biologics)','s8'],['만성 침습형','골미란 · 균사(+) → 광범위 절제 + 항진균제','s8'],['급성 전격형','까만 점막 · 면역저하 → 응급 절제 + amphotericin B','s8']]}},
+'gk-25-09':{flow:[
+ {h:'신경',c:[['혀·인두 신경','운동 = Ⅻ 하나 · 뒤 1/3 = Ⅸ','★25P','s1']]},
+ {h:'점막 병변',c:[['칸디다','밀면 벗겨지는 흰 위막','','s2'],['아프타','원인불명 · 스테로이드','오정현P','s3'],['베체트','+ 눈 · 생식기','','s4'],['전암 병변','적색반 = 악성 1위','★25P','s5'],['설암·구강암','측방 중간 1/3 · SCC','','s6']]},
+ {h:'깊은 감염',c:[['Ludwig angina','치성 80% → 기도 확보','★23P','s7'],['편도주위농양','구개수 반대편 · trismus','★22·23·25P','s8']]},
+ {h:'편도',c:[['전염성 단핵구증','EBV · ampicillin 금지','오정현P','s9'],['급성 편도염·절제술','출혈 m/c 7~10일','','s10']]},
+ {h:'비인두 · 목',c:[['비인두암','일측 SOM · EBV → 내시경하 생검','★22P','s11'],['성인 목 종괴','80 · 80 · 원발 먼저','','s12'],['혈관섬유종','10대 남 코피 · biopsy 금기','','s13']]},
+ {h:'내 메모',c:[['감별 메모 · 같은 말','','','s14']]}]},
+'gk-25-25':{flow:[
+ {h:'피부부속기 질환',c:[['여드름','BPO → TCN → isotretinoin','','s1'],['그람음성모낭염','장기 TCN 중 악화 → iso','★21·22P','s2'],['주사','얼굴 중앙 홍반 · ivermectin','★21P','s3'],['화농한선염','접히는 부위 · 모든 Hurley 수술','★21·22·23P','s4']]},
+ {h:'먹는 약',c:[['레티노이드','iso 피임 1달 · acitretin 2~3년','★21·22P','s5'],['TCN·항생제·항진균','9세 미만 금기 · itra+statin','','s6']]},
+ {h:'바르는 약 · 주사',c:[['바르는 약','retinoid dermatitis · Class 1 최강','★17·18·19·20P','s7'],['병변내 주사 (TA)','사마귀 = 적응증 아님','','s8']]},
+ {h:'시술 · 생물학적 제제',c:[['냉동수술','액체질소 −196℃ · 해동 2~3배','★19·20·21P','s9'],['레이저','oxyHb 585/595 · melanin Q-switched','★20·21P','s10'],['생물학적·전신','adalimumab = TNF-α','','s11']]}]},
+'gk-25-10':{flow:[
+ {h:'원인',c:[['원인·발생기전','노인성 80~90% · 고혈압 ✕','','s1'],['선천 백내장','유전·대사 · 대부분 정지성','','s2']]},
+ {h:'이름 짝',c:[['백내장 이름','snowflake = 당뇨 · sunflower = 구리','','s3']]},
+ {h:'증상',c:[['증상 ○ / ✕','주맹 · 단안복시 · 근시 · 통증 ✕','','s4']]},
+ {h:'치료 · 수술',c:[['수술 원칙','생활 지장 때 · 후발 = YAG','','s5'],['초음파유화술 6단계','점탄물질 제거 = 맨 끝','','s6'],['무수정체안','고도원시 → 볼록 렌즈','','s7']]},
+ {h:'(타 범위)',c:[['안구 구조 · 같은 말','','','s8']]}]},
+'gk-26-17':{flow:[
+ {h:'알레르기 비염',c:[['알레르기 비염','Skin·MAST 양성 · 국소 스테로이드 1주','','s1']]},
+ {h:'비알레르기 비염 — 분기',c:[['비알레르기 분기','음성 → 호산구 ≥5% → 찬 공기 → 콧물만','','s2']]},
+ {h:'안면 외상',c:[['안면 외상','기도 + 지혈 먼저','','s3']]}],
+ axis:{q:'어떤 증상에 어떤 약?',t:['콧물만','코막힘','콧물·재채기·가려움','전부 (특히 코막힘)'],c:[['항콜린','혈관운동성 · 미각 비염 (식사 10분 전)','s1'],['혈관수축제','항울혈제 · 점막 수축','s1'],['항히스타민','주 치료제 · 코막힘 약함','s1'],['국소 스테로이드','기본 답 · 1주 · 전신 부작용 없음','s1']]}}
+};
+
+// ---- 상태 ----
+let one=true, lv=1, filt='all', marks={}, opened=new Set(), hist={}, log=[], hideG=false, RAW=0, again=new Set(), keep=new Set();
+// hist[id]={s:연속 ○ 횟수(하루에 한 번만 오름), d:마지막 날짜} · log=인출한 날짜 목록 · again=«✕만»에서 또 틀린 줄
+const YG=/★|王|녹취|26(P|피마|new|NEW|王)/;
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const grad=id=>marks[id]==='o'&&((hist[id]||{}).s||0)>=2;
+function vis(id,yg){const m=marks[id]||'';return !(filt==='x'&&m!=='x')&&!(filt==='new'&&m&&!keep.has(id))&&!(filt==='yego'&&!yg)&&!(hideG&&grad(id))}
+function bump(id){const h=hist[id]||{s:0,d:''};if(h.d!==today()||!h.s)hist[id]={s:(h.s||0)+1,d:today()}}
+function setx(id){const h=hist[id]||{s:0,d:''};hist[id]={s:0,d:today(),ps:h.s||0,pd:h.d||''}}
+function unx(id){const h=hist[id];if(h&&h.d===today()&&'ps' in h)hist[id]={s:h.ps,d:h.pd}}
+function logDay(){const t=today();if(!log.includes(t))log.push(t)}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let ITEMS=[];
+function slot(id,text,cls,note,pima,yg){
+  const m=marks[id]||'', show=lv===0||opened.has(id);
+  if(!RAW&&!vis(id,pima||yg))return '';
+  ITEMS.push(id);
+  const mk=filt==='x'&&show?(again.has(id)?'x':''):m;
+  const tagp=(pima?' <span class="tag p">26피마</span>':'')+(grad(id)?' <span class="tag v">○○</span>':'');
+  return `<span class="slot"><button type="button" class="ans ${cls||''}${show?' open':''}${pima?' pima':''}${mk?' mark-'+mk:''}" data-id="${id}" aria-expanded="${show}">${show?text+tagp:'?  떠올리고 누르기'}</button>${show&&note?`<span class="note">${note}</span>`:''}</span>`;
+}
+function nodeHTML(nd,path){
+  let h='<div class="nd">';
+  if(nd.root)h+=`<span class="root">${esc(nd.root)}</span>`;
+  if(nd.e)h+=`<span class="edge">${esc(nd.e)}</span>`;
+  if(nd.c)h+=lv===2?slot(path+'c',esc(nd.c),'cond'):`<span class="cond">${esc(nd.c)}</span>`;
+  if(nd.a)h+=slot(path+'a',esc(nd.a),'',nd.n,nd.p,nd.y||YG.test(nd.n||''));
+  else if(nd.n&&nd.root)h+=`<span class="note">${nd.n}</span>`;
+  h+='</div>';
+  if(nd.kids&&nd.kids.length)h+='<ul>'+nd.kids.map((k,i)=>`<li>${nodeHTML(k,path+'-'+i)}</li>`).join('')+'</ul>';
+  return h;
+}
+function render(){
+  ITEMS=[];fixCur();
+  $('#board').innerHTML=(one?S.filter(z=>z.id===CURS):S).map(sec=>{
+    let h='';
+    if(filt!=='trap'){
+      h+=`<ul class="tree">${sec.tree.map((t,i)=>`<li>${nodeHTML(t,sec.id+'t'+i)}</li>`).join('')}</ul>`;
+      if(sec.steps)h+=`<div class="sub2">단계 (1st → 4th)</div><div class="cards">${sec.steps.map((s,i)=>{const x=slot(sec.id+'st'+i,esc(s[1]));return x?`<div class="card"><div class="q">${esc(s[0])}</div>${x}</div>`:''}).join('')}</div>`;
+      if(sec.boxes){const b=sec.boxes.map((s,i)=>{const x=slot(sec.id+'bx'+i,esc(s[2]),'','',0,s[3]||YG.test(s[0]+' '+s[1]));return x?`<div class="card box"><div class="q"><span class="k">${esc(s[0])}</span>${esc(s[1])}</div>${x}</div>`:''}).join('');if(b)h+=`<div class="sub2">상자 · 숫자</div><div class="cards">${b}</div>`}
+      if(sec.pairs){const p=sec.pairs.map((s,i)=>{const x=slot(sec.id+'pr'+i,esc(s[2])+(s[3]?' — '+esc(s[3]):''),'','',0,s[4]);return x?`<div class="card pair"><div class="q">${esc(s[0])} ↔ ${esc(s[1])} — 가르는 한 단어는?</div>${x}</div>`:''}).join('');if(p)h+=`<div class="sub2">쌍 · 방향</div><div class="cards">${p}</div>`}
+    }
+    if(sec.traps){const t=sec.traps.map((s,i)=>{const x=slot(sec.id+'tp'+i,'→ '+esc(s[1]));return x?`<div class="card trap"><div class="q">야마 ⚠ ${esc(s[0])} X — 맞는 건?</div>${x}</div>`:''}).join('');if(t)h+=`<div class="sub2">야마 함정</div><div class="cards">${t}</div>`}
+    const title=lv===2&&!opened.has(sec.id+'T')?`<button type="button" class="ans" data-id="${sec.id}T">? 뼈대 질문 떠올리기</button>`:esc(sec.t);
+    const ids=secIds(sec),v=vIds(sec);if(!v.length&&(filt!=='all'||hideG))return '';
+    const allOpen=lv===0||v.every(i=>opened.has(i)),nx=ids.filter(i=>marks[i]==='x').length,no=ids.filter(i=>marks[i]==='o').length;
+    const st=nx?`<span class="sst x">✕ ${nx}</span>`:(no===ids.length?'<span class="sst o">○ 완료</span>':'');
+    return `<section class="sec${sec.id===CURS?' cur':''}" data-sec="${sec.id}" aria-labelledby="h-${sec.id}"><h2 id="h-${sec.id}"><span class="num">${sec.no}</span>${title}${st}</h2>${one?(allOpen?'<p class="hint">틀린 줄만 눌러 ✕ → 아래 «다 ○ → 다음»</p>':''):`<div class="sact"><button type="button" class="btn big" data-open="${sec.id}">${allOpen?'다시 가리기':'이 칸 전부 열기'}</button>${allOpen?`<button type="button" class="btn big ok" data-allok="${sec.id}">틀린 줄 빼고 다 ○ → 다음</button>`:''}</div>`}${h}</section>`;
+  }).join('')||'<p class="hint">이 보기에 해당하는 줄이 없어요.</p>';
+  document.querySelectorAll('.ans[data-id]').forEach(b=>b.onclick=()=>{const id=b.dataset.id;const sec=b.closest('[data-sec]');if(sec)CURS=sec.dataset.sec;
+    if(!(lv===0||opened.has(id))){opened.add(id);render();return}
+    if(id.endsWith('T')){opened.delete(id);render();return}
+    keep.add(id);if(filt==='x'){again.has(id)?again.delete(id):again.add(id)}else if(marks[id]==='x'){delete marks[id];unx(id)}else{marks[id]='x';setx(id)}persist();render();const n=document.querySelector(`[data-id="${CSS.escape(id)}"]`);if(n)n.focus()});
+  bars();
+  document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{toggleSec(b.dataset.open)});
+  document.querySelectorAll('[data-allok]').forEach(b=>b.onclick=()=>{allOk(b.dataset.allok)});
+  progress();
+}
+function visSecs(){return S.filter(z=>vIds(z).length||(filt==='all'&&!hideG))}
+function fixCur(){const vs=visSecs();if(vs.length&&!vs.some(z=>z.id===CURS))CURS=vs[0].id}
+const FL={all:'',x:'✕만',new:'아직 안 한 것',yego:'예고만',trap:'야마 함정만'};
+function goTop(){const el=document.querySelector(`[data-sec="${CURS}"]`);if(one)window.scrollTo({top:0});else if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
+function bars(){const vs=visSecs();
+  $('#jump').innerHTML=vs.map(z=>{const ids=secIds(z),nx=ids.some(i=>marks[i]==='x'),ok=ids.every(i=>marks[i]==='o');return `<button type="button" class="${z.id===CURS?'cur':nx?'x':ok?'o':''}" data-go="${z.id}" aria-label="${z.no}번 칸${nx?' ✕ 있음':ok?' 완료':''}"${z.id===CURS?' aria-current="true"':''}>${z.no}</button>`}).join('');
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{CURS=b.dataset.go;render();goTop()});
+  const c=$('#jump .cur');if(c)c.scrollIntoView({block:'nearest',inline:'center'});
+  $('#flab').textContent=[FL[filt],hideG?'○○ 숨김':'',lv===2?'조건까지':lv===0?'다 보기':''].filter(Boolean).join(' · ');
+  const sec=S.find(z=>z.id===CURS);if(!sec||!vIds(sec).length){$('#act').innerHTML='';return}
+  const v=vIds(sec),op=lv===0||v.every(i=>opened.has(i));
+  $('#act').innerHTML=`<button type="button" class="btn" id="aPrev" aria-label="이전 칸">◀</button>${op?`<button type="button" class="btn" id="aHide">가리기</button><button type="button" class="btn ok grow" id="aOk">다 ○ → 다음</button>`:`<button type="button" class="btn grow" id="aOpen">${sec.no}번 칸 전부 열기</button>`}<button type="button" class="btn" id="aNext" aria-label="다음 칸">▶</button>`;
+  $('#aPrev').onclick=()=>step(-1);$('#aNext').onclick=()=>step(1);
+  if(op){$('#aHide').onclick=()=>toggleSec(CURS);$('#aOk').onclick=()=>allOk(CURS)}else $('#aOpen').onclick=()=>toggleSec(CURS);
+}
+function allIds(){const save=[filt,lv];RAW=1;filt='all';lv=1;ITEMS=[];S.forEach(sec=>{sec.tree.forEach((t,i)=>nodeHTML(t,sec.id+'t'+i));(sec.steps||[]).forEach((s,i)=>slot(sec.id+'st'+i,''));(sec.boxes||[]).forEach((s,i)=>slot(sec.id+'bx'+i,''));(sec.pairs||[]).forEach((s,i)=>slot(sec.id+'pr'+i,''));(sec.traps||[]).forEach((s,i)=>slot(sec.id+'tp'+i,''))});const r=ITEMS.slice();[filt,lv]=save;RAW=0;return r}
+let ALL=[],CURS=null;
+function secIds(sec){const sv=[filt,lv,ITEMS];RAW=1;filt='all';lv=1;ITEMS=[];sec.tree.forEach((t,i)=>nodeHTML(t,sec.id+'t'+i));(sec.steps||[]).forEach((x,i)=>slot(sec.id+'st'+i,''));(sec.boxes||[]).forEach((x,i)=>slot(sec.id+'bx'+i,''));(sec.pairs||[]).forEach((x,i)=>slot(sec.id+'pr'+i,''));(sec.traps||[]).forEach((x,i)=>slot(sec.id+'tp'+i,''));const r=ITEMS;[filt,lv,ITEMS]=sv;RAW=0;return r}
+// 지금 필터에서 보이는 줄만 (열기·다 ○는 이 목록에만 적용)
+function vIds(sec){const sv=[lv,ITEMS];lv=1;ITEMS=[];if(filt!=='trap'){sec.tree.forEach((t,i)=>nodeHTML(t,sec.id+'t'+i));(sec.steps||[]).forEach((x,i)=>slot(sec.id+'st'+i,''));(sec.boxes||[]).forEach((x,i)=>slot(sec.id+'bx'+i,'','','',0,x[3]||YG.test(x[0]+' '+x[1])));(sec.pairs||[]).forEach((x,i)=>slot(sec.id+'pr'+i,'','','',0,x[4]))}(sec.traps||[]).forEach((x,i)=>slot(sec.id+'tp'+i,''));const r=ITEMS;[lv,ITEMS]=sv;return r}
+function toggleSec(id){const sec=S.find(z=>z.id===id);CURS=id;const ids=vIds(sec);if(ids.every(i=>opened.has(i))){ids.forEach(i=>opened.delete(i));opened.delete(id+'T')}else{ids.forEach(i=>opened.add(i));opened.add(id+'T')}render()}
+function allOk(id){const sec=S.find(z=>z.id===id);vIds(sec).forEach(i=>{if(filt==='x'){if(again.has(i)){setx(i);again.delete(i)}else{marks[i]='o';bump(i)}}else if(marks[i]!=='x'){marks[i]='o';bump(i)}keep.delete(i)});logDay();persist();const k=S.findIndex(z=>z.id===id);secIds(sec).forEach(i=>opened.delete(i));const nxt=S.slice(k+1).find(z=>vIds(z).length);CURS=nxt?nxt.id:id;render();goTop()}
+function step(d){const vs=S.filter(z=>vIds(z).length||(filt==='all'&&!hideG));if(!vs.length)return;let k=vs.findIndex(z=>z.id===CURS);k=k<0?0:Math.max(0,Math.min(vs.length-1,k+d));CURS=vs[k].id;render();goTop()}
+document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=S.findIndex(z=>z.id===CURS);
+ if(e.key===' '||e.key==='Enter'){e.preventDefault();toggleSec(CURS||S[0].id);return}
+ if(e.key==='1'&&CURS){e.preventDefault();allOk(CURS);return}
+ if(e.key==='ArrowRight'||e.key==='l'){e.preventDefault();step(1)}
+ if(e.key==='ArrowLeft'||e.key==='h'){e.preventDefault();step(-1)}
+ if(e.key==='ArrowDown'||e.key==='j'){e.preventDefault();step(1)}
+ if(e.key==='ArrowUp'||e.key==='k'){e.preventDefault();step(-1)}});
+function progress(){
+  const n=ALL.length, o=ALL.filter(i=>marks[i]==='o').length, x=ALL.filter(i=>marks[i]==='x').length;
+  $('#prog').innerHTML=`○ <b>${o}</b> · ✕ <b>${x}</b> · ○○ ${ALL.filter(grad).length} · 남음 ${n-o-x} / ${n}`;
+  $('#logd').textContent=log.length?`인출한 날 ${log.length}일 · 마지막 ${log[log.length-1]}`:'';
+  $('#mo').style.width=(o/n*100)+'%';$('#mx').style.width=(x/n*100)+'%';
+}
+document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{lv=+b.dataset.lv;document.querySelectorAll('[data-lv]').forEach(y=>y.setAttribute('aria-pressed',y===b));render()});
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filt=b.dataset.f;again.clear();keep.clear();document.querySelectorAll('[data-f]').forEach(y=>y.setAttribute('aria-pressed',y===b));render()});
+$('#optBtn').onclick=()=>{const o=$('#opts');o.hidden=!o.hidden;$('#optBtn').setAttribute('aria-expanded',!o.hidden)};
+$('#viewMode').onclick=()=>{one=!one;$('#viewMode').setAttribute('aria-pressed',!one);$('#viewMode').textContent=one?'전체 목록으로 보기':'한 칸씩 보기로';render();goTop()};
+let tx=0,ty=0;$('#board').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+$('#board').addEventListener('touchend',e=>{if(!one)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5)step(dx<0?1:-1)},{passive:true});
+$('#hideG').onclick=()=>{hideG=!hideG;$('#hideG').setAttribute('aria-pressed',hideG);render()};
+$('#openAll').onclick=()=>{ITEMS.forEach(i=>opened.add(i));S.forEach(s=>opened.add(s.id+'T'));render()};
+$('#closeAll').onclick=()=>{opened.clear();render();window.scrollTo(0,0)};
+let armed=false;$('#reset').onclick=()=>{if(!armed){armed=true;$('#reset').textContent='한 번 더 누르면 지워져요';setTimeout(()=>{armed=false;$('#reset').textContent='○✕ 기록 지우기'},4000);return}marks={};hist={};persist();render();$('#reset').textContent='○✕ 기록 지우기';armed=false};
+// ---- 저장: 이 기기 + 클라우드 ----
+let docRef=null,saveT=null,stamp=0;
+function persist(){try{localStorage.setItem(KEY+'-marks',JSON.stringify(marks));localStorage.setItem(KEY+'-hist',JSON.stringify({hist,log}))}catch(e){}
+  if(docRef){clearTimeout(saveT);$('#sync').textContent='저장 중…';saveT=setTimeout(async()=>{saveT=null;stamp=Date.now();try{await docRef.set({marks,hist,log,updatedAt:stamp});$('#sync').textContent='클라우드 저장됨 · 기기 간 동기화'}catch(e){$('#sync').textContent='클라우드 저장 실패 · 이 기기에는 저장됨'}},400)}}
+let BI=0,unsub=null,DB=null;
+try{const k=localStorage.getItem('gamgak-hub-cur');const j=BOARDS.findIndex(b=>b.key===k);if(j>=0)BI=j}catch(e){}
+function boardStat(b){let m={};try{m=JSON.parse(localStorage.getItem(b.key+'-marks')||'{}')||{}}catch(e){}
+  const sv=S,si=ITEMS;S=b.S;const ids=allIds();S=sv;ITEMS=si;return {n:ids.length,o:ids.filter(i=>m[i]==='o').length,x:ids.filter(i=>m[i]==='x').length}}
+let BMODE='no';try{BMODE=localStorage.getItem('gamgak-hub-mode')||'no'}catch(e){}
+function chip(b,i){const st=boardStat(b);return `<button type="button" data-b="${i}"${i===BI?' aria-current="true"':''}><b>${b.no}${BMODE==='prof'?'':' · '+esc(b.prof)}</b><span>${esc(b.short)}</span><i>○${st.o}${st.x?` <em class="bx">✕${st.x}</em>`:''} / ${st.n}</i></button>`}
+function boardsBar(){let h=`<button type="button" class="bmode" id="bmode" aria-pressed="${BMODE==='prof'}">${BMODE==='prof'?'교수별<br>↔ 번호순':'번호순<br>↔ 교수별'}</button>`;
+  if(BMODE==='prof'){const order=[];BOARDS.forEach(b=>{if(!order.includes(b.prof))order.push(b.prof)});
+    h+=order.map(p=>`<div class="pgrp"><div class="plab">${esc(p)}P</div><div class="prow">${BOARDS.map((b,i)=>b.prof===p?chip(b,i):'').join('')}</div></div>`).join('')}
+  else h+=BOARDS.map(chip).join('');
+  $('#boards').innerHTML=h;
+  $('#bmode').onclick=()=>{BMODE=BMODE==='prof'?'no':'prof';try{localStorage.setItem('gamgak-hub-mode',BMODE)}catch(e){}boardsBar()};
+  document.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{if(+x.dataset.b!==BI)loadBoard(+x.dataset.b)});
+  const c=$('#boards [aria-current]');if(c)c.scrollIntoView({block:'nearest',inline:'center'})}
+function loadBoard(i){
+  BI=i;const b=BOARDS[i];KEY=b.key;S=b.S;try{localStorage.setItem('gamgak-hub-cur',KEY)}catch(e){}
+  $('#ttl').textContent=b.title+' 인출판';$('#subt').textContent=b.sub;document.title=b.no+' '+b.title+' 인출판';
+  $('#warn').hidden=!b.warn;$('#warn').innerHTML=b.warn||'';
+  opened.clear();again.clear();keep.clear();CURS=null;marks={};hist={};log=[];
+  try{marks=JSON.parse(localStorage.getItem(KEY+'-marks')||'{}')||{}}catch(e){marks={}}
+  try{const z=JSON.parse(localStorage.getItem(KEY+'-hist')||'{}')||{};hist=z.hist||{};log=z.log||[]}catch(e){}
+  ALL=allIds();render();boardsBar();window.scrollTo({top:0});
+  if(unsub){try{unsub()}catch(e){}unsub=null}docRef=null;if(DB)subscribe();
+}
+const _prog=progress;progress=function(){_prog();if($('#boards').children.length)boardsBarLite()};
+function boardsBarLite(){const btn=$(`#boards [data-b="${BI}"] i`);if(!btn)return;const st=boardStat(BOARDS[BI]);btn.innerHTML=`○${st.o}${st.x?` <em class="bx">✕${st.x}</em>`:''} / ${st.n}`}
+function subscribe(){const k=KEY;docRef=DB.doc('marks/'+k);
+  const r=docRef.onSnapshot(s=>{if(k!==KEY||!s.exists)return;const d=s.data();if(d.updatedAt===stamp||saveT)return;marks=Object.assign({},d.marks||{});if(d.hist)hist=Object.assign({},d.hist);if(d.log)log=d.log.slice();try{localStorage.setItem(KEY+'-marks',JSON.stringify(marks));localStorage.setItem(KEY+'-hist',JSON.stringify({hist,log}))}catch(e){}render();$('#sync').textContent='클라우드 연결됨 · 기기 간 동기화'},()=>{$('#sync').textContent='동기화 끊김 · 이 기기에는 저장됨'});
+  unsub=typeof r==='function'?r:null;$('#sync').textContent='클라우드 연결됨 · 기기 간 동기화'}
+loadBoard(BI);
+// ---- 조망 화면 (H 블록 지도 + E 흐름 목차 + F 감별 축) ----
+let VIEW='ov',OVSEL=null;try{VIEW=localStorage.getItem('gamgak-hub-view')||'ov'}catch(e){}
+function secMark(b,sid){let m={};try{m=JSON.parse(localStorage.getItem(b.key+'-marks')||'{}')||{}}catch(e){}
+  const ks=Object.keys(m).filter(k=>k.startsWith(sid+'t')||k.startsWith(sid+'st')||k.startsWith(sid+'bx')||k.startsWith(sid+'pr')||k.startsWith(sid+'tp'));
+  return ks.some(k=>m[k]==='x')?'x':ks.length&&ks.every(k=>m[k]==='o')?'o':''}
+function chipH(b,c){const st=c[2]?' s':'',mk=secMark(b,c[3]);return `<button type="button" class="oc${st}${mk?' m'+mk:''}" data-gob="${b.key}" data-gos="${c[3]}">${esc(c[0])}${c[2]?` <small>${esc(c[2])}</small>`:''}</button>`}
+function renderOV(){
+  const sel=OVSEL||BOARDS[BI].key,b=BOARDS.find(z=>z.key===sel),o=OV[sel];
+  let h='<div class="ovh"><div class="ovt">블록 지도 — 학습부를 누르면 아래에 흐름이 떠요</div>';
+  h+=BOARDS.map(z=>{const ov=OV[z.key];if(!ov)return '';const cs=ov.flow.flatMap(f=>f.c);
+    return `<div class="hr${z.key===sel?' on':''}" data-sel="${z.key}"><button type="button" class="hn" data-sel="${z.key}"><b>${z.no}</b><span>${esc(z.prof)}P</span></button><div class="hc">${cs.map(c=>`<span class="hcp${c[2]?' s':''}">${esc(c[0])}</span>`).join('')}</div></div>`}).join('');
+  h+='<div class="lg2">빨강 테두리 = ★·오정현P 출제 표시가 있는 칸</div></div>';
+  h+=`<div class="ove" id="ove"><div class="ovt2"><b>${b.no}</b> ${esc(b.title)} <span>${esc(b.prof)}P</span></div>`;
+  if(o.axis){const a=o.axis;h+=`<div class="ax2"><div class="axq">${esc(a.q)}</div><div class="axc">${a.c.map((c,i)=>`<button type="button" class="axi" data-gob="${b.key}" data-gos="${c[2]}"><span class="axt">${esc(a.t[i])}</span><b>${esc(c[0])}</b><span>${esc(c[1])}</span></button>`).join('')}</div></div>`}
+  h+=o.flow.map((f,i)=>`<div class="fs"><span class="fn">${i+1}</span><div><div class="fh">${esc(f.h)}</div><div class="fc">${f.c.map(c=>`<div class="fr">${chipH(b,c)}${c[1]?`<span class="fk">${esc(c[1])}</span>`:''}</div>`).join('')}</div></div></div>`).join('');
+  h+='<div class="lg2">공부 순서 = 번호 순서 · 질환을 누르면 그 칸 인출판으로 · 초록 = 칸 전부 ○ · 빨강 바탕 = ✕ 있음</div></div>';
+  $('#ov').innerHTML=h;
+  document.querySelectorAll('[data-sel]').forEach(x=>x.onclick=e=>{e.stopPropagation();OVSEL=x.dataset.sel;renderOV();const el=$('#ove');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})});
+  document.querySelectorAll('[data-gob]').forEach(x=>x.onclick=()=>{const i=BOARDS.findIndex(z=>z.key===x.dataset.gob);setView('drill');if(i!==BI)loadBoard(i);CURS=x.dataset.gos;one=true;render();window.scrollTo({top:0})});
+}
+function setView(v){VIEW=v;try{localStorage.setItem('gamgak-hub-view',v)}catch(e){}
+  document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.view===v));
+  const nt=v==='net';$('#net').style.display=nt?'':'none';if(nt){netStart()}else netOn=false;
+  const d=v==='drill';['#boards','#warn','.bar','#board','.foot','#act'].forEach(s=>{const el=$(s);if(el)el.style.display=d?'':'none'});
+  if(d&&!BOARDS[BI].warn)$('#warn').hidden=true;
+  $('#ov').style.display=d||nt?'none':'';document.querySelectorAll('.wrap>p.sub').forEach(x=>x.style.display=d?'':'none');
+  if(nt){$('#ttl').textContent='감각계학 연결망';$('#subt').textContent='학습부 · 질환 · 학습부를 가로지르는 개념 · 빨간 점 = ✕ 있는 칸 · 초록 점 = 칸 전부 ○'}
+  else if(!d){OVSEL=OVSEL||BOARDS[BI].key;renderOV();$('#ttl').textContent='감각계학 조망';$('#subt').textContent='학습부마다 어떤 질환이 나오고 어떤 순서로 보면 되는지 · 26 학습부 번호'}
+  else{const b=BOARDS[BI];$('#ttl').textContent=b.title+' 인출판';$('#subt').textContent=b.sub;render()}
+  window.scrollTo({top:0})}
+// ---- 연결망 (3D 구) ----
+const NETC=[["VZV",[["gk-26-06","포도막염 원인·위치","ARN (HSV · VZV)"],["gk-25-13","수두","원인"],["gk-25-13","대상포진","재활성화"],["gk-25-21","Ramsay-Hunt","슬상신경절"]]],
+["녹농균",[["gk-25-13","녹농균 4종","원인균"],["gk-25-21","악성 외이도염","원인균"]]],
+["EBV",[["gk-25-09","전염성 단핵구증","원인"],["gk-25-09","비인두암","원인 · IgA-VCA"]]],
+["당뇨",[["gk-26-18","당뇨망막병증","유병기간 · 혈당 조절 = 진행 억제"],["gk-26-06","녹내장 종류","DR → 신생혈관녹내장"],["gk-26-11","진균성 부비동염","진균구 · 전격형 배경"],["gk-25-21","악성 외이도염","가장 중요 = 당뇨 조절"],["gk-25-10","원인·발생기전","확률 약 5배 · snowflake"],["gk-25-09","칸디다","배경(면역저하)"],["gk-25-03","전신 소양증","원인 7가지 중"]]],
+["면역저하",[["gk-26-11","진균성 부비동염","급성 전격형"],["gk-25-13","녹농균 4종","괴저농창 숙주"],["gk-25-09","칸디다","항암 · 당뇨"]]],
+["전신 스테로이드",[["gk-26-06","포도막염 검사·치료","국소 · 유리체강내 · 전신"],["gk-26-06","녹내장 종류","스테로이드녹내장"],["gk-26-18","망막정맥폐쇄","부종 → 스테로이드 주사"],["gk-25-21","Ramsay-Hunt","acyclovir + 스테로이드"],["gk-25-13","대상포진","램지헌트 → 초기 사용"],["gk-25-13","4S","금기"],["gk-26-11","진균성 부비동염","AFS 수술 후"],["gk-25-10","선천 백내장","독성 원인"],["gk-25-09","아프타","통증 시 사용"]]],
+["혈관섬유종·코피",[["gk-26-11","낭종·종양","10대 남 → 색전 후 수술"],["gk-25-09","혈관섬유종","biopsy 금기"],["gk-26-11","외비·코피","지속 출혈 = 종양 의심"]]],
+["냉동",[["gk-25-03","표피 세포 4종","멜라닌세포 추위에 약함 → 저색소"],["gk-25-25","냉동수술","액체질소 −196℃"]]],
+["Tzanck",[["gk-25-03","피부과 검사","다핵거대세포"],["gk-25-13","단순포진","herpes 감염증"]]],
+["베체트",[["gk-25-09","베체트","궤양 반복 + 눈 · 생식기"],["gk-26-06","포도막염 원인·위치","HLA-B51 · 양안 · 앞방축농"]]],
+["고혈압",[["gk-26-18","고혈압 망막병증","BP 200 → 망막 변화"],["gk-26-06","녹내장 진단","위험요인"]]],
+["녹내장",[["gk-25-10","수술 원칙","수정체성 녹내장 → 즉시 수술"],["gk-26-06","녹내장 종류","급성 폐쇄각 · 신생혈관녹내장"],["gk-26-06","망막박리 치료·수술","유리체절제술 합병증"]]],
+["anti-VEGF",[["gk-26-18","망막정맥폐쇄","부종 → 주사"],["gk-26-18","당뇨망막병증","황반부종 · 치료 시한 3개월"],["gk-26-18","노년성 황반변성","습성 · 1~2달마다 평생"],["gk-26-18","미숙아 망막병증","Stage Ⅲ 주사치료"]]],
+["산동 ↔ 축동",[["gk-26-06","포도막염 검사·치료","산동제 = 기본 답"],["gk-26-06","녹내장 치료","축동 = 2% 필로카르핀"]]],
+["항히스타민",[["gk-26-17","알레르기 비염","주 치료제"],["gk-26-11","치료 사다리","알레르기 동반 때만"],["gk-25-03","피부과 검사","위음성 → 중단 2~3주"],["gk-26-17","비알레르기 분기","쓰지 않음"]]]];
+const NET=(()=>{
+ const N=[],L=[],ix={},norm=v=>{const m=Math.hypot(...v);return v.map(x=>x/m)};
+ const add=o=>{ix[o.id]=N.length;N.push(o)};
+ add({id:'root',lab:'감각계학',t:0,p:[0,0,0]});
+ BOARDS.forEach((b,k)=>{const y=1-2*(k+.5)/BOARDS.length,r=Math.sqrt(1-y*y),th=k*2.39996,v=[r*Math.cos(th),y,r*Math.sin(th)];
+  add({id:b.key,lab:b.no,t:1,p:v.map(x=>x*.55),pr:b.prof,top:b.short,key:b.key});L.push([0,ix[b.key],0]);
+  const up=Math.abs(v[1])<.9?[0,1,0]:[1,0,0],t1=norm([v[1]*up[2]-v[2]*up[1],v[2]*up[0]-v[0]*up[2],v[0]*up[1]-v[1]*up[0]]),t2=[v[1]*t1[2]-v[2]*t1[1],v[2]*t1[0]-v[0]*t1[2],v[0]*t1[1]-v[1]*t1[0]];
+  const ds=OV[b.key].flow.flatMap(f=>f.c).filter(c=>!/메모|같은 말|안구 구조/.test(c[0]));
+  ds.forEach((c,i)=>{const a=i*2.39996,s=.16+.42*Math.sqrt((i+.5)/ds.length);add({id:b.key+'|'+c[0],lab:c[0],t:2,p:norm(v.map((x,j)=>x+s*(Math.cos(a)*t1[j]+Math.sin(a)*t2[j]))),b:b.no,pr:b.prof,key:b.key,sid:c[3],star:c[2]});L.push([ix[b.key],ix[b.key+'|'+c[0]],1])})});
+ NETC.forEach(([c,es])=>{let s=[0,0,0];const ok=es.filter(([k,d])=>ix[k+'|'+d]!==undefined);ok.forEach(([k,d])=>{const p=N[ix[k+'|'+d]].p;s=s.map((x,j)=>x+p[j])});add({id:'c|'+c,lab:c,t:3,p:norm(s).map(x=>x*.3)});ok.forEach(([k,d,r])=>L.push([ix['c|'+c],ix[k+'|'+d],2,r]))});
+ return {N,L};})();
+let netOn=false;
+function netInit(){
+ const {N,L}=NET,cv=$('#cv'),ctx=cv.getContext('2d'),info=$('#ninfo'),pf=$('#npf');
+ const PROFS=['전체',...new Set(BOARDS.map(b=>b.prof))];let prof='전체',vis=new Set(N.map((n,i)=>i)),sel=null,nb=null;
+ let W=0;const size=()=>{const d=window.devicePixelRatio||1;W=cv.clientWidth;cv.width=W*d;cv.height=W*d;ctx.setTransform(d,0,0,d,0,0)};size();new ResizeObserver(size).observe(cv);
+ let qx=-.35,qy=.6,zoom=1,auto=true,vx=0,vy=0,drag=null,moved=false,MK={};
+ const P=N.map(()=>({x:0,y:0,z:0,s:0})),pulses=L.map((l,i)=>({i,t:Math.random()})).filter(()=>Math.random()<.45);
+ const tip='끌어서 구를 돌려 보세요 · 점을 누르면 연결이 밝아지고, 질환은 인출판으로 갈 수 있어요 · 빈 곳 = 처음으로';
+ window.netMarks=()=>{MK={};N.forEach((n,i)=>{if(n.t===2){const b=BOARDS.find(z=>z.key===n.key);MK[i]=secMark(b,n.sid)}})};netMarks();
+ function setProf(p){prof=p;vis=new Set([0]);N.forEach((n,i)=>{if(p==='전체'||n.pr===p)vis.add(i)});if(p!=='전체')L.forEach(([a,b,k])=>{if(k===2&&vis.has(b))vis.add(a)});else N.forEach((n,i)=>vis.add(i));
+  sel=null;nb=null;renderPF();if(window.d2Apply)d2Apply(null);info.textContent=p==='전체'?tip:p+'P — '+BOARDS.filter(b=>b.prof===p).map(b=>b.no+' '+b.short).join(' · ')+' · 초록 = 다른 학습부와 이어지는 개념'}
+ function renderPF(){pf.innerHTML=PROFS.map(p=>`<button type="button" class="chip" data-np="${esc(p)}" aria-pressed="${p===prof}">${p==='전체'?'전체':esc(p)+'P'}</button>`).join('');pf.querySelectorAll('[data-np]').forEach(x=>x.onclick=()=>setProf(x.dataset.np))}
+ function proj(){const cx=Math.cos(qx),sx=Math.sin(qx),cy=Math.cos(qy),sy=Math.sin(qy),R=W*.34*zoom;N.forEach((n,i)=>{const [x,y,z]=n.p,x1=x*cy+z*sy,z1=-x*sy+z*cy,y1=y*cx-z1*sx,z2=y*sx+z1*cx,f=2.6/(2.6-z2);P[i]={x:W/2+x1*R*f,y:W/2+y1*R*f,z:z2,s:f}})}
+ const col=i=>{const n=N[i];if(n.t===2&&MK[i]==='x')return '255,123,110';if(n.t===2&&MK[i]==='o')return '107,196,134';return {0:'255,255,255',1:'255,255,255',2:'159,179,214',3:'93,202,165'}[n.t]};
+ function frame(){if(!netOn)return;if(auto&&!drag)qy+=.0025;else if(!drag&&(Math.abs(vx)+Math.abs(vy))>1e-4){qy+=vy;qx+=vx;vx*=.94;vy*=.94}
+  proj();ctx.clearRect(0,0,W,W);const g=ctx.createRadialGradient(W/2,W/2,0,W/2,W/2,W*.5);g.addColorStop(0,'rgba(40,70,110,.18)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,W);
+  L.forEach(([a,b,k])=>{if(!vis.has(a)||!vis.has(b))return;const A=P[a],Q=P[b],on=sel===null||a===sel||b===sel,d=(A.z+Q.z)/2;let al=(k===2?.4:k===0?.3:.18)*(.45+.55*(d+1)/2);if(sel!==null)al=on?.9:.03;
+   ctx.strokeStyle=k===2?`rgba(93,202,165,${al})`:`rgba(210,222,240,${al})`;ctx.lineWidth=k===0?1.2:k===2?1:.6;ctx.beginPath();ctx.moveTo(A.x,A.y);if(k===2)ctx.quadraticCurveTo((A.x+Q.x)/2+(W/2-(A.x+Q.x)/2)*.25,(A.y+Q.y)/2+(W/2-(A.y+Q.y)/2)*.25,Q.x,Q.y);else ctx.lineTo(Q.x,Q.y);ctx.stroke()});
+  pulses.forEach(p=>{p.t+=.006;if(p.t>1)p.t=0;const [a,b,k]=L[p.i];if(!vis.has(a)||!vis.has(b)||(sel!==null&&!(a===sel||b===sel)))return;const A=P[a],Q=P[b];ctx.fillStyle=k===2?'rgba(159,225,203,.9)':'rgba(255,255,255,.75)';ctx.beginPath();ctx.arc(A.x+(Q.x-A.x)*p.t,A.y+(Q.y-A.y)*p.t,1.3,0,7);ctx.fill()});
+  N.map((n,i)=>i).sort((a,b)=>P[a].z-P[b].z).forEach(i=>{const n=N[i],p=P[i],hid=!vis.has(i),dim=hid||(sel!==null&&!nb.has(i)),depth=.35+.65*(p.z+1)/2,c=col(i),r=[7,5,n.t===2&&MK[i]?3:2.4,4.2][n.t]*p.s*(zoom>1?Math.sqrt(zoom):1);
+   ctx.globalAlpha=hid?.04:dim?.08:depth;ctx.shadowColor=`rgba(${c},.9)`;ctx.shadowBlur=n.t===2?4:12;ctx.fillStyle=`rgb(${c})`;ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);ctx.fill();ctx.shadowBlur=0;
+   const showL=n.t!==2||(sel!==null?nb.has(i):(prof!=='전체'||(p.z>.25&&zoom>=1)));
+   if(showL&&!dim){ctx.globalAlpha=Math.min(1,depth+.15);ctx.font=`${n.t===2?500:600} ${n.t===2?10:n.t===0?13:11.5}px sans-serif`;
+    if(n.t===1){ctx.fillStyle='#fff';ctx.fillText(n.lab,p.x+r+3,p.y-1);ctx.fillStyle='#b8c4d8';ctx.font='500 10px sans-serif';ctx.fillText(n.top+' · '+n.pr+'P',p.x+r+3,p.y+11)}
+    else{ctx.fillStyle=n.t===3?'#9FE1CB':n.t===2?(MK[i]==='x'?'#ffb3aa':'#c9d3e3'):'#fff';ctx.fillText(n.lab,p.x+r+3,p.y+3.5)}}});
+  ctx.globalAlpha=1;requestAnimationFrame(frame)}
+ let MODE='3d';try{MODE=localStorage.getItem('gamgak-net-mode')||'3d'}catch(e){}
+ function setMode(m){MODE=m;try{localStorage.setItem('gamgak-net-mode',m)}catch(e){}document.querySelectorAll('[data-nm]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.nm===m));
+  $('#cv').style.display=m==='3d'?'':'none';$('#g2').style.display=m==='2d'?'':'none';$('.nbt').style.display=m==='3d'?'':'none';
+  if(m==='3d'){if(VIEW==='net'&&!netOn){netOn=true;netMarks();size();requestAnimationFrame(frame)}}else{netOn=false;netMarks();d2Start()}}
+ document.querySelectorAll('[data-nm]').forEach(x=>x.onclick=()=>setMode(x.dataset.nm));
+ window.netStart=()=>setMode(MODE);
+ // ---- 2D (힘 그래프) ----
+ let d2=null;
+ function d2Start(){if(d2){d2Apply(null);d2.sim.alpha(.3).restart();return}
+  if(!window.d3){const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js';sc.onload=d2Start;sc.onerror=()=>{info.textContent='2D 모드를 불러오지 못했어요(네트워크). 3D를 써 주세요.'};document.head.appendChild(sc);info.textContent='2D 불러오는 중…';return}
+  const svg=d3.select('#g2'),Wd=()=>$('.nwrap').clientWidth,H=Math.max(420,Math.round(Wd()*1.15));svg.attr('height',H);
+  const nodes=N.map((n,i)=>({i,...n})),links=L.map(l=>({source:l[0],target:l[1],k:l[2]}));
+  const z=svg.append('g');const zm=d3.zoom().scaleExtent([.4,3]).on('zoom',e=>z.attr('transform',e.transform));svg.call(zm);svg.call(zm.transform,d3.zoomIdentity.translate(Wd()/2*.28,H/2*.28).scale(.72));
+  const Ls=z.append('g').selectAll('line').data(links).join('line').attr('stroke',d=>d.k===2?'#5DCAA5':'#cfd8e6').attr('stroke-width',d=>d.k===0?1.4:d.k===2?1.1:.7).attr('stroke-dasharray',d=>d.k===2?'3 3':null);
+  const Ns=z.append('g').selectAll('g').data(nodes).join('g').style('cursor','pointer');
+  Ns.append('circle').attr('stroke',d=>d.t===1?'#05070b':'none').attr('stroke-width',2);
+  Ns.append('text').attr('y',4).style('pointer-events','none');
+  const sim=d3.forceSimulation(nodes).force('link',d3.forceLink(links).id(d=>d.i).distance(d=>d.k===0?70:d.k===1?34:90).strength(d=>d.k===2?.08:.9)).force('charge',d3.forceManyBody().strength(d=>d.t===2?-28:-160)).force('center',d3.forceCenter(Wd()/2,H/2)).force('collide',d3.forceCollide(d=>d.t===2?9:16));
+  sim.on('tick',()=>{Ls.attr('x1',d=>d.source.x).attr('y1',d=>d.source.y).attr('x2',d=>d.target.x).attr('y2',d=>d.target.y);Ns.attr('transform',d=>`translate(${d.x},${d.y})`)});
+  Ns.call(d3.drag().on('start',(e,d)=>{if(!e.active)sim.alphaTarget(.2).restart();d.fx=d.x;d.fy=d.y}).on('drag',(e,d)=>{d.fx=e.x;d.fy=e.y}).on('end',(e,d)=>{if(!e.active)sim.alphaTarget(0);d.fx=null;d.fy=null}));
+  Ns.on('click',(e,d)=>{e.stopPropagation();d2Apply(d.i)});svg.on('click',()=>setProf(prof));
+  d2={sim,Ls,Ns};d2Apply(null)}
+ window.d2Apply=si=>{if(!d2)return;const nb2=si===null?null:infoFor(si);
+  d2.Ns.select('circle').attr('r',d=>[11,7,MK[d.i]?3.8:3.2,6][d.t]).attr('fill',d=>`rgb(${col(d.i)})`);
+  d2.Ns.select('text').text(d=>d.t===1?d.lab+' '+d.top:d.lab).attr('x',d=>[14,10,5,9][d.t]).attr('fill',d=>d.t===2?(MK[d.i]==='x'?'#ffb3aa':'#8e9ab0'):d.t===3?'#9FE1CB':'#ffffff').style('font-size',d=>d.t===2?'9.5px':d.t===0?'13px':'11.5px').style('font-weight',d=>d.t===2?400:600);
+  d2.Ns.style('opacity',d=>!vis.has(d.i)?.05:nb2&&!nb2.has(d.i)?.12:1);
+  d2.Ls.attr('stroke-opacity',d=>{const a=d.source.i,b=d.target.i;if(!vis.has(a)||!vis.has(b))return .02;if(si!==null)return a===si||b===si?.95:.04;return d.k===2?.45:d.k===0?.5:.22})}
+ function pick(x,y){let best=-1,bd=18;P.forEach((p,i)=>{if(!vis.has(i))return;const d=Math.hypot(p.x-x,p.y-y)-(p.z>0?0:6);if(d<bd){bd=d;best=i}});return best}
+ function infoFor(i){const nb=new Set([i]);const rel=[];L.forEach(([a,b,k,r])=>{if(!vis.has(a)||!vis.has(b))return;if(a===i){nb.add(b);if(r)rel.push(N[b].lab+' ('+N[b].b+') — '+r)}if(b===i){nb.add(a);if(r)rel.push(N[a].lab+' — '+r)}});
+  const n=N[i];let h=`<b>${esc(n.lab)}</b>${n.t===2?' · '+esc(n.b)+' '+esc(n.pr)+'P'+(n.star?' · '+esc(n.star):'')+(MK[i]==='x'?' · ✕ 있음':MK[i]==='o'?' · 칸 전부 ○':''):n.t===1?' · '+esc(n.top)+' · '+esc(n.pr)+'P':''}`;
+  if(rel.length)h+='<br>'+rel.map(esc).join('<br>');else if(n.t===1)h+=' — 질환·주제 '+L.filter(l=>l[0]===i&&l[2]===1).length+'개';
+  if(n.t===2)h+=`<br><button type="button" class="btn ok" id="ngo">▶ 이 칸 인출판으로</button>`;if(n.t===1)h+=`<br><button type="button" class="btn" id="ngo">▶ ${esc(n.lab)} 조망 보기</button>`;
+  info.innerHTML=h;const go=$('#ngo');if(go)go.onclick=()=>{if(n.t===2){const bi=BOARDS.findIndex(z=>z.key===n.key);setView('drill');if(bi!==BI)loadBoard(bi);CURS=n.sid;one=true;render();window.scrollTo({top:0})}else{OVSEL=n.key;setView('ov');const e=$('#ove');if(e)e.scrollIntoView({block:'start'})}};return nb}
+ function focus(i){sel=i;nb=infoFor(i)}
+ const reset=()=>setProf(prof);
+ cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();drag={x:e.clientX,y:e.clientY,ox:e.clientX-r.left,oy:e.clientY-r.top};moved=false;cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>3)moved=true;vy=dx*.006;vx=-dy*.006;qy+=vy;qx=Math.max(-1.5,Math.min(1.5,qx+vx));drag.x=e.clientX;drag.y=e.clientY});
+ cv.addEventListener('pointerup',()=>{if(!drag)return;const d=drag;drag=null;if(!moved){const i=pick(d.ox,d.oy);i>=0?focus(i):reset()}});
+ $('#nzi').onclick=()=>{zoom=Math.min(2.4,zoom*1.25)};$('#nzo').onclick=()=>{zoom=Math.max(.6,zoom/1.25)};
+ $('#nsp').onclick=()=>{auto=!auto;$('#nsp').setAttribute('aria-pressed',auto)};
+ setProf('전체');
+}
+netInit();
+
+document.querySelectorAll('[data-view]').forEach(x=>x.onclick=()=>setView(x.dataset.view));
+setView(VIEW);
+(async()=>{try{const db=await window.claude?.use?.('db');if(!db)return;DB=db;subscribe()}catch(e){}})();
+</script>
+</body></html>
